@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Güvenli Ödeme – Kristal Diş</title>
+<style>
+  body{margin:0;background:#F4F2ED;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#17181B}
+  header{background:#121315;color:#F1ECE0;padding:14px 16px;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center}
+  header small{color:#E9CF86;font-weight:800;letter-spacing:1px;font-size:11px}
+  main{padding:8px}
+  #hata{display:none;padding:24px;text-align:center;color:#6C6D70}
+</style>
+</head>
+<body>
+<header><small>KRİSTAL DİŞ</small> Güvenli ödeme</header>
+<main>
+  <div id="hata">Ödeme sayfası açılamadı. Uygulamaya dönüp tekrar deneyin.</div>
+  <script src="https://www.paytr.com/js/iframeResizer.min.js"></script>
+  <div id="yer"></div>
+</main>
+<script>
+  // PayTR iFrame API: ödeme formu PayTR'ın kendi sayfasında, bu sayfanın içinde iframe olarak açılır.
+  var t = new URLSearchParams(location.search).get('t') || '';
+  if (/^[A-Za-z0-9]{10,200}$/.test(t)) {
+    var f = document.createElement('iframe');
+    f.src = 'https://www.paytr.com/odeme/guvenli/' + t;
+    f.id = 'paytriframe'; f.setAttribute('frameborder', '0'); f.setAttribute('scrolling', 'no');
+    f.style.width = '100%'; f.style.minHeight = '600px';
+    document.getElementById('yer').appendChild(f);
+    if (window.iFrameResize) iFrameResize({}, '#paytriframe');
+  } else {
+    document.getElementById('hata').style.display = 'block';
+  }
+</script>
+</body>
+</html>
