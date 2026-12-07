@@ -23,7 +23,7 @@
 <script>
   // PayTR iFrame API: ödeme formu PayTR'ın kendi sayfasında, bu sayfanın içinde iframe olarak açılır.
   var t = new URLSearchParams(location.search).get('t') || '';
-  if (/^[A-Za-z0-9]{10,200}$/.test(t)) {
+  if (/^[^\s"'<>&?#\\]{10,600}$/.test(t)) {
     var f = document.createElement('iframe');
     f.src = 'https://www.paytr.com/odeme/guvenli/' + t;
     f.id = 'paytriframe'; f.setAttribute('frameborder', '0'); f.setAttribute('scrolling', 'no');
