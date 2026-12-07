@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kristal Diş – Uygulamaya dönülüyor</title>
+<style>body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;text-align:center;padding:48px 20px;color:#17181B;background:#F4F2ED}a{color:#7E5F1A;font-weight:700}</style>
+</head>
+<body>
+<p>Ödeme işlendi, uygulamaya dönülüyor…</p>
+<p><a id="git" href="#" target="_top">Dönmezse buraya dokunun</a></p>
+<script>
+  // Yalnızca uygulamanın kendi adreslerine yönlendirir
+  var u = new URLSearchParams(location.search).get('u') || '';
+  if (/^(kristal|exp|exps):\/\/[^\s"<>]{0,600}$/.test(u)) {
+    document.getElementById('git').href = u;
+    try { window.top.location.href = u; } catch (e) { location.href = u; }
+  } else {
+    document.getElementById('git').style.display = 'none';
+  }
+</script>
+</body>
+</html>
