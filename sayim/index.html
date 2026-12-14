@@ -48,7 +48,8 @@ main{padding:12px 0 30px}
 .qty{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px}.qty button{background:light-dark(#eaf5fc,#1b3150);color:var(--ink);font-size:22px;padding:0}.qty input{text-align:center;font:600 24px Outfit,sans-serif}
 .act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .save{background:var(--acc);color:#1a0f00}.cancel{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
-.prev{font-size:13px;color:var(--ok)}#err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
+.prev{font-size:13px;color:var(--ok)}
+.pkr{background:light-dark(#eaf5fc,#1b3150);color:var(--ink);text-align:left;padding:10px 12px;font-weight:500;min-height:48px}.pkr small{display:block;color:var(--mute);font-weight:400}#err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
 #cam{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
 #cam video{flex:1;width:100%;object-fit:cover;min-height:0}
 #cam .frame{position:absolute;left:50%;top:42%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:3px solid var(--acc);border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.35);pointer-events:none}
@@ -94,6 +95,12 @@ main{padding:12px 0 30px}
 <div class="act"><button type="button" class="cancel" id="cx">Vazgeç</button><button type="submit" class="save">Kaydet</button></div>
 </form></div>
 
+<div class="sheet hide" id="pk"><div class="box">
+<h2>Ürünü listeden seçin</h2><div class="c" id="pkC"></div>
+<input id="pkQ" type="search" placeholder="Ürün adını yazın, ör. s3 bond" autocomplete="off">
+<div id="pkR" style="display:grid;gap:8px"></div>
+<div class="act"><button type="button" class="cancel" id="pkX">Vazgeç</button><button type="button" class="cancel" id="pkNone">Logo'da yok</button></div>
+</div></div>
 <div id="cam" class="hide"><video id="vid" playsinline muted autoplay></video><div class="frame"></div>
 <div class="bot"><p id="camMsg">Karekodu turuncu çerçevenin içine getirin, telefonu sabit tutun.</p>
 <div class="act"><button type="button" class="cancel" id="camX" style="color:#fff">Kapat</button><button type="button" class="save" id="camPhoto">Fotoğraf çek</button></div>
@@ -192,13 +199,26 @@ function useScan(raw){let byLot=false;if(!IDX)index();const txt=String(raw).repl
   if(hits.length){$('q').value=(hits.length===1?hits[0].a:w.join(' '));search(true);$('msg').textContent='Bu QR üreticinin web adresi, lot bilgisi içermez'+(hits.length===1?': '+hits[0].a+'. Lotu aşağıdan seçin':'. Ürünü aşağıdan seçin')+'; kutuda başka bir karekod varsa onu okutun.';return}}catch(e){}
   $('msg').textContent='Bu QR bir web adresi, ürün/lot bilgisi içermiyor. Kutudaki diğer karekodu okutun ya da ürünü adıyla arayın.';return}
  if(!code){$('msg').textContent='Kod okundu ama ürün bilgisi çözülemedi: '+txt.slice(0,60);return}
+ if(!prods.length&&code){const mk=MAP()[code.replace(/^0+/,'')];if(mk){const mp=P.find(p=>p.k===mk);if(mp)prods=[mp]}}
  if(!prods.length&&lot){const c=P.filter(p=>lotMatch(p,lot));if(c.length===1){prods=c;byLot=true}else if(c.length>1){$('q').value=lot;search(true);$('msg').textContent='Barkod Logo\'da yok ama lot '+lot+' '+c.length+' üründe var; doğru ürünü seçin.';return}}
  if(prods.length===1&&!lot){const p=prods[0];$('q').value=p.a;search(true);$('msg').textContent='Barkod: '+p.a+' — lot bilgisi yok, aşağıdan lotu seçin.';return}
  if(prods.length===1){const p=prods[0];const m=lotMatch(p,lot);$('q').value=p.a;search(true);
   open(m?{k:p.k,a:p.a,l:m,skt}:{k:p.k,a:p.a,l:lot,newLot:true,skt});$('msg').textContent='Okundu: '+p.a+(lot?' · Lot '+lot:'')+(m?'':lot?' (yeni lot)':'')+(byLot?' — barkod Logo kodundan farklı, lot numarasından bulundu.':'');return}
  if(prods.length>1){$('q').value=prods[0].k.replace(/[./]$/,'');search(true);$('msg').textContent='Bu barkod Logo\'da '+prods.length+' üründe var; doğru olanı seçin'+(lot?'. Lot: '+lot:'')+'.';return}
  $('msg').textContent='Karekod Logo listesinde eşleşmedi (kod '+code+(lot?', lot '+lot:'')+').';
- open({k:code,a:'',l:lot,newP:true,skt,note:'Okunan kod: '+code+(lot?' · lot '+lot:'')+'. Logo listesinde eşleşmedi; ürün adını yazın.'})}
+ pick({code,lot,skt})}
+const MAP=()=>{try{return JSON.parse(ls.get('kd_map')||'{}')}catch(e){return {}}};
+function remember(code,k){const m=MAP();m[code.replace(/^0+/,'')]=k;ls.set('kd_map',JSON.stringify(m))}
+let PK=null;
+function pick(x){PK=x;$('pkC').textContent='Okunan barkod '+x.code+(x.lot?' · lot '+x.lot:'')+' Logo\'da eşleşmedi. Ürünü aşağıdan seçin; bu telefonda bir dahaki okutmada otomatik tanınır.';$('pkQ').value='';$('pkR').innerHTML='';$('pk').classList.remove('hide');setTimeout(()=>$('pkQ').focus(),60)}
+$('pkQ').addEventListener('input',()=>{const q=norm($('pkQ').value);if(q.length<2){$('pkR').innerHTML='';return}const ws=q.split(' ');const hit=[];for(const p of P){if(ws.every(w=>p.s.includes(w)))hit.push(p);if(hit.length>=25)break}
+ $('pkR').innerHTML=hit.length?hit.map(p=>`<button type="button" class="pkr" data-k="${esc(p.k)}">${esc(p.a)}<small>${esc(p.k)} · ${p.l.length} lot</small></button>`).join(''):'<p style="color:var(--mute);margin:0">Sonuç yok.</p>'});
+$('pkR').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||!PK)return;const p=P.find(x=>x.k===b.dataset.k);if(!p)return;remember(PK.code,p.k);$('pk').classList.add('hide');
+ const m=lotMatch(p,PK.lot);$('q').value=p.a;search(true);
+ if(!PK.lot){$('msg').textContent='Seçildi: '+p.a+' — lotu aşağıdan seçin.';return}
+ open(m?{k:p.k,a:p.a,l:m,skt:PK.skt}:{k:p.k,a:p.a,l:PK.lot,newLot:true,skt:PK.skt});$('msg').textContent='Seçildi: '+p.a+' · Lot '+PK.lot+(m?'':' (yeni lot)')});
+$('pkX').addEventListener('click',()=>{$('pk').classList.add('hide');$('msg').textContent='Okutma iptal edildi.'});
+$('pkNone').addEventListener('click',()=>{$('pk').classList.add('hide');const x=PK;open({k:x.code,a:'',l:x.lot,newP:true,skt:x.skt,note:'Okunan kod: '+x.code+(x.lot?' · lot '+x.lot:'')+'. Logo\'da stok kartı olmayan ürün; adını yazın.'})});
 let zx=null;
 function loadZX(){if(zx)return zx;zx=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/zxing-wasm@2/dist/iife/reader/index.js';s.onload=()=>{const Z=window.ZXingWASM;if(!Z)return no();Z.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?'https://cdn.jsdelivr.net/npm/zxing-wasm@2/dist/reader/'+p:pre+p},fireImmediately:true});ok(Z)};s.onerror=()=>{zx=null;no()};document.head.appendChild(s)});return zx}
 const OPT={formats:['DataMatrix','QRCode','Code128','EAN-13','Code39'],tryHarder:true,tryRotate:true,tryInvert:false,maxNumberOfSymbols:1};
