@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kristal yıl sonu sayımı</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0b1726);--card:light-dark(#fff,#13233a);--ink:light-dark(#10223a,#eef3f9);--mute:light-dark(#5b6b80,#9fb0c6);--line:light-dark(#dde3ea,#24384f);--sky:#4fb3e8;--acc:#ff7a1a;--ok:light-dark(#1d7a46,#5fd08f);--head:#10223a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--head);color:#fff;padding:18px 0 16px}
+header h1{font-size:30px}header p{margin:4px 0 0;color:#b9c8da;font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}.stats b{display:block;font:600 26px/1 Outfit,sans-serif;color:var(--sky)}.stats span{font-size:13px;color:#b9c8da}
+.bar{height:6px;background:#24384f;border-radius:3px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky);width:0}
+.who{display:flex;gap:8px;align-items:center;margin-top:14px}.who label{font-size:14px;color:#b9c8da;flex:none}.who input{background:#1b3150;border-color:#2c4566;color:#fff;min-height:44px}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+.srow{display:flex;gap:8px}.srow input{flex:1;min-height:54px;font-size:18px}
+.scan{flex:none;display:flex;align-items:center;gap:6px;background:var(--acc);color:#1a0f00;min-height:54px}
+#msg{color:var(--mute);font-size:14px;margin:6px 2px 0}
+main{padding:12px 0 30px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.p h2{font-size:17px;font-family:Inter,sans-serif}.p .c{color:var(--mute);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.lots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lot{background:light-dark(#eaf5fc,#1b3150);color:var(--ink);font-weight:500;padding:0 12px;display:flex;gap:8px;align-items:center}
+.lot.done{background:light-dark(#e2f4ea,#173a2a);box-shadow:inset 0 0 0 1px var(--ok)}.lot em{font-style:normal;font-weight:700;color:var(--ok)}
+.lot.add{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+.ghost{background:transparent;color:var(--sky);box-shadow:inset 0 0 0 1px var(--line);width:100%}
+.log{border-top:6px solid var(--head);padding:18px 0 60px}.log h2{font-size:22px}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.tabs button{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.tabs button[aria-pressed=true]{background:var(--head);color:#fff;box-shadow:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .n{font:600 20px Outfit,sans-serif}.row .m{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.row button{background:transparent;color:var(--mute);padding:0 10px;min-width:44px}.row button.sure{background:#c0392b;color:#fff}
+.sheet{position:fixed;inset:0;z-index:20;background:rgb(5 15 30/.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet form,.sheet .box{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px 22px;display:grid;gap:12px;max-height:100vh;overflow:auto}
+.sheet h2{font-size:19px;font-family:Inter,sans-serif}.sheet .c{color:var(--mute);font-size:13px;margin-top:-6px;overflow-wrap:anywhere}
+.sheet label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.qty{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px}.qty button{background:light-dark(#eaf5fc,#1b3150);color:var(--ink);font-size:22px;padding:0}.qty input{text-align:center;font:600 24px Outfit,sans-serif}
+.act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.save{background:var(--acc);color:#1a0f00}.cancel{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.prev{font-size:13px;color:var(--ok)}#err{color:#c0392b;font-size:14px;min-height:1em;margin:0}
+#cam{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
+#cam video{flex:1;width:100%;object-fit:cover;min-height:0}
+#cam .frame{position:absolute;left:50%;top:42%;width:62vmin;height:62vmin;transform:translate(-50%,-50%);border:3px solid var(--acc);border-radius:16px;box-shadow:0 0 0 100vmax rgb(0 0 0/.35);pointer-events:none}
+#cam .bot{padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px;background:#0b1726;color:#fff}
+#cam .bot p{margin:0;font-size:14px;color:#cfe0f2;text-align:center}
+#cam .bot .act button{min-height:50px}
+#pin{min-height:70vh;display:grid;place-items:center;padding:24px}
+#pin .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:360px;width:100%;display:grid;gap:12px}
+#pin input{text-align:center;font:600 28px Outfit,sans-serif;letter-spacing:.2em}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Yıl sonu sayımı</h1>
+<p>Kristal Diş Deposu · 21 Aralık 2026 · Logo listesi 14.12.2026</p>
+<div class="stats"><div><b id="sLot">0</b><span>sayılan lot / <span id="sTop">0</span></span></div><div><b id="sRec">0</b><span>kayıt</span></div><div><b id="sMe">0</b><span>benim kayıtlarım</span></div></div>
+<div class="bar"><i id="sBar"></i></div>
+<div class="who"><label for="name">Sayan</label><input id="name" placeholder="Adınızı yazın" autocomplete="given-name"></div>
+</div></header>
+
+<section id="pin"><form class="box" id="pinf"><h2>Sayım şifresi</h2><p style="margin:0;color:var(--mute);font-size:14px">Sayım sayfasını açmak için şifreyi girin. Bu telefonda hatırlanır.</p><input id="pinv" inputmode="numeric" autocomplete="off" maxlength="12"><p id="pinerr" style="color:#c0392b;margin:0;font-size:14px"></p><button class="save" type="submit">Aç</button></form></section>
+
+<div id="app" class="hide">
+<div class="search"><div class="wrap">
+<div class="srow"><input id="q" type="search" placeholder="Ürün adı, kod ya da lot no" autocomplete="off" enterkeyhint="search"><button class="scan" id="scanBtn" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/></svg>Okut</button></div>
+<p id="msg">Ürün listesi yükleniyor…</p>
+</div></div>
+<main><div class="wrap"><div id="res"></div><button class="ghost" id="newP" type="button">+ Listede olmayan ürün ekle</button></div></main>
+<section class="log"><div class="wrap"><h2>Kayıtlar</h2>
+<div class="tabs"><button type="button" id="tMe" aria-pressed="true">Benim</button><button type="button" id="tAll" aria-pressed="false">Herkes</button></div>
+<div id="rows"></div></div></section>
+</div>
+
+<div class="sheet hide" id="dlg"><form id="f" novalidate>
+<h2 id="fT">Lot sayımı</h2><div class="c" id="fC"></div>
+<label id="wAd" class="hide">Ürün adı<input id="fAd" autocomplete="off"></label>
+<label id="wKod" class="hide">Ürün kodu / barkod<input id="fKod" autocomplete="off"></label>
+<label id="wLot" class="hide">Lot / seri no<input id="fLot" autocomplete="off"></label>
+<div class="prev" id="fP"></div>
+<label>Sayılan adet<div class="qty"><button type="button" id="mi" aria-label="Bir azalt">−</button><input id="fN" inputmode="decimal" autocomplete="off"><button type="button" id="pl" aria-label="Bir artır">+</button></div></label>
+<div class="two"><label>SKT<input id="fS" type="month"></label><label>Not<input id="fNot" autocomplete="off" placeholder="Raf, hasar…"></label></div>
+<p id="err"></p>
+<div class="act"><button type="button" class="cancel" id="cx">Vazgeç</button><button type="submit" class="save">Kaydet</button></div>
+</form></div>
+
+<div id="cam" class="hide"><video id="vid" playsinline muted autoplay></video><div class="frame"></div>
+<div class="bot"><p id="camMsg">Karekodu turuncu çerçevenin içine getirin, telefonu sabit tutun.</p>
+<div class="act"><button type="button" class="cancel" id="camX" style="color:#fff">Kapat</button><button type="button" class="save" id="camPhoto">Fotoğraf çek</button></div>
+<input id="photo" type="file" accept="image/*" capture="environment" hidden></div></div>
+
+<script>
+{
+const SB='https://aemknifladpzuueyztay.supabase.co',ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlbWtuaWZsYWRwenV1ZXl6dGF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyNTk1ODQsImV4cCI6MjEwODgzNTU4NH0.61aWkcU3uTl7E5l_zVH4nvyeJVdErRysHQ_mNtuQc4M';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLocaleLowerCase('tr').replace(/[ıi̇]/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/\s+/g,' ').trim();
+const fmt=n=>Number(n).toLocaleString('tr-TR',{maximumFractionDigits:2});
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let devId=ls.get('kd_dev');if(!devId){devId=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));ls.set('kd_dev',devId)}
+let PIN='',P=[],LOTS=0,recs=new Map(),mine=true,cur=null,IDX=null;
+$('name').value=ls.get('kd_sayan')||'';$('name').addEventListener('input',e=>{ls.set('kd_sayan',e.target.value.trim());draw()});
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:ANON,Authorization:'Bearer '+ANON,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok){const t=await r.text();throw new Error(/pin/.test(t)?'pin':'net')}const tx=await r.text();return tx?JSON.parse(tx):null}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function loadProducts(pin){const e=await (await fetch('urunler.enc.json',{cache:'no-cache'})).json();const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.salt),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function start(pin){$('pinerr').textContent='Açılıyor…';
+ try{await rpc('sayim_kayitlar',{p_pin:pin})}catch(e){$('pinerr').textContent=e.message==='pin'?'Şifre yanlış.':'Bağlantı kurulamadı, internetinizi kontrol edin.';ls.del('kd_pin');return}
+ try{const a=await loadProducts(pin);P=a.map(p=>({...p,s:norm(p.a+' '+p.k+' '+p.l.join(' '))}));LOTS=P.reduce((s,p)=>s+p.l.length,0)}catch(e){$('pinerr').textContent='Ürün listesi açılamadı.';return}
+ PIN=pin;ls.set('kd_pin',pin);$('pin').classList.add('hide');$('app').classList.remove('hide');
+ $('msg').textContent=fmt(P.length)+' ürün, '+fmt(LOTS)+' lot hazır. Okut düğmesiyle karekodu okutun ya da arayın.';await pull();setInterval(pull,8000);loadZX().catch(()=>{})}
+$('pinf').addEventListener('submit',e=>{e.preventDefault();start($('pinv').value.trim())});
+if(ls.get('kd_pin'))start(ls.get('kd_pin'));
+async function pull(){try{const a=await rpc('sayim_kayitlar',{p_pin:PIN});recs=new Map(a.map(r=>[r.id,r]));draw();search(true)}catch(e){}}
+const key=(k,l)=>k+'\u0001'+l;
+function totals(){const t=new Map();for(const r of recs.values()){const x=key(r.k,r.l);t.set(x,(t.get(x)||0)+Number(r.n||0))}return t}
+const isMine=r=>r.dev===devId;
+function stats(){const t=totals();let c=0;for(const p of P)for(const l of p.l)if(t.has(key(p.k,l)))c++;
+ $('sLot').textContent=fmt(c);$('sTop').textContent=fmt(LOTS);$('sRec').textContent=fmt(recs.size);$('sMe').textContent=fmt([...recs.values()].filter(isMine).length);$('sBar').style.width=(LOTS?c/LOTS*100:0)+'%'}
+function search(quiet){const q=norm($('q').value);const out=$('res');if(!P.length)return;
+ if(q.length<2){out.innerHTML='';if(!quiet)$('msg').textContent='En az 2 harf yazın ya da Okut ile karekodu okutun.';return}
+ const ws=q.split(' ');const hit=[];for(const p of P){if(ws.every(w=>p.s.includes(w)))hit.push(p);if(hit.length>40)break}
+ const t=totals();if(!quiet)$('msg').textContent=hit.length?(hit.length>40?'İlk 40 sonuç; aramayı daraltın.':hit.length+' ürün bulundu.'):'Sonuç yok. Ürün listede yoksa aşağıdan ekleyin.';
+ out.innerHTML=hit.slice(0,40).map(p=>{const i=P.indexOf(p);const known=new Set(p.l);const extra=[...new Set([...recs.values()].filter(r=>r.k===p.k&&!known.has(r.l)).map(r=>r.l))];
+  return `<div class="p"><h2>${esc(p.a)}</h2><div class="c">${esc(p.k)} · ${esc(p.b)} · ${p.l.length} lot</div><div class="lots">${p.l.map((l,j)=>{const v=t.get(key(p.k,l));return `<button type="button" class="lot${v!=null?' done':''}" data-p="${i}" data-l="${j}">${esc(l)}${v!=null?`<em>${fmt(v)}</em>`:''}</button>`}).join('')}${extra.map(l=>`<button type="button" class="lot done" data-p="${i}" data-x="${esc(l)}">${esc(l)} (yeni)<em>${fmt(t.get(key(p.k,l)))}</em></button>`).join('')}<button type="button" class="lot add" data-p="${i}" data-l="-1">+ Yeni lot</button></div></div>`}).join('')}
+$('q').addEventListener('input',()=>search());
+$('res').addEventListener('click',e=>{const b=e.target.closest('button.lot');if(!b)return;const p=P[+b.dataset.p];
+ if(b.dataset.x!=null)open({k:p.k,a:p.a,l:b.dataset.x});else if(b.dataset.l==='-1')open({k:p.k,a:p.a,l:'',newLot:true});else open({k:p.k,a:p.a,l:p.l[+b.dataset.l]})});
+$('newP').addEventListener('click',()=>open({k:'',a:'',l:'',newP:true}));
+function open(c){cur=c;$('err').textContent='';
+ $('fT').textContent=c.newP?'Listede olmayan ürün':c.newLot?'Yeni lot':'Lot sayımı';
+ $('fC').textContent=c.newP?(c.note||'Logo listesinde bulamadığınız ürün için.'):c.a+' · '+c.k+(c.l?' · Lot '+c.l:'')+(c.newLot&&c.l?' (Logo listesinde bu lot yok)':'');
+ $('wAd').classList.toggle('hide',!c.newP);$('wKod').classList.toggle('hide',!c.newP);$('wLot').classList.toggle('hide',!(c.newP||c.newLot));
+ for(const id of ['fAd','fKod','fLot','fN','fS','fNot'])$(id).value='';
+ if(c.skt)$('fS').value=c.skt;if(c.newP&&c.k)$('fKod').value=c.k;if((c.newP||c.newLot)&&c.l)$('fLot').value=c.l;
+ const prev=[...recs.values()].filter(r=>r.k===c.k&&r.l===c.l&&c.l);
+ $('fP').textContent=prev.length?'Bu lot için daha önce '+prev.length+' kayıt var, toplam '+fmt(prev.reduce((s,r)=>s+Number(r.n||0),0))+'. Yeni kayıt üstüne eklenir (başka raftaki adet gibi).':'';
+ $('dlg').classList.remove('hide');setTimeout(()=>$(c.newP&&!c.k?'fAd':(c.newP||c.newLot)&&!c.l?'fLot':'fN').focus(),60)}
+const close=()=>$('dlg').classList.add('hide');$('cx').addEventListener('click',close);
+const step=d=>{const v=parseFloat(($('fN').value||'0').replace(',','.'))||0;$('fN').value=String(Math.max(0,v+d)).replace('.',',')};
+$('mi').addEventListener('click',()=>step(-1));$('pl').addEventListener('click',()=>step(1));
+$('f').addEventListener('submit',async e=>{e.preventDefault();
+ const name=$('name').value.trim();if(!name){$('err').textContent='Önce üstteki "Sayan" kutusuna adınızı yazın.';return}
+ const n=parseFloat($('fN').value.replace(/\./g,'').replace(',','.'));if(!isFinite(n)||n<0){$('err').textContent='Geçerli bir adet yazın (0 da olabilir).';return}
+ const c=cur;const k=c.newP?$('fKod').value.trim():c.k;const a=c.newP?$('fAd').value.trim():c.a;const l=(c.newP||c.newLot)?$('fLot').value.trim():c.l;
+ if(c.newP&&!a){$('err').textContent='Ürün adını yazın.';return}if((c.newP||c.newLot)&&!l){$('err').textContent='Lot / seri numarasını yazın.';return}
+ const r={k,a,l,n,skt:$('fS').value,nt:$('fNot').value.trim(),s:name,dev:devId,yeni:c.newP?'urun':c.newLot?'lot':''};
+ const btn=$('f').querySelector('.save');btn.disabled=true;
+ try{const id=await rpc('sayim_ekle',{p_pin:PIN,p:r});recs.set(id,{...r,id,created_at:new Date().toISOString()});close();draw();search(true)}
+ catch(err){$('err').textContent='Kaydedilemedi. İnterneti kontrol edip tekrar deneyin.'}finally{btn.disabled=false}});
+function draw(){stats();const list=[...recs.values()].filter(r=>!mine||isMine(r)).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at))).slice(0,300);
+ $('rows').innerHTML=list.length?list.map(r=>`<div class="row"><div><div>${esc(r.a)}</div><div class="m">Lot ${esc(r.l)} · ${esc(r.k)}${r.skt?' · SKT '+esc(r.skt):''}${r.nt?' · '+esc(r.nt):''} · ${esc(r.s)} ${new Date(r.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}${r.yeni?' · yeni '+esc(r.yeni):''}</div></div><div class="n">${fmt(r.n)}</div><button type="button" data-del="${esc(r.id)}" aria-label="Kaydı sil">✕</button></div>`).join(''):'<p style="color:var(--mute)">Henüz kayıt yok.</p>'}
+$('tMe').addEventListener('click',()=>{mine=true;$('tMe').setAttribute('aria-pressed','true');$('tAll').setAttribute('aria-pressed','false');draw()});
+$('tAll').addEventListener('click',()=>{mine=false;$('tAll').setAttribute('aria-pressed','true');$('tMe').setAttribute('aria-pressed','false');draw()});
+$('rows').addEventListener('click',async e=>{const b=e.target.closest('button[data-del]');if(!b)return;
+ if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sil?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},3000);return}
+ try{await rpc('sayim_sil',{p_pin:PIN,p_id:b.dataset.del});recs.delete(b.dataset.del);draw();search(true)}catch(err){b.textContent='!'}});
+
+/* ---- karekod ---- */
+const digits=x=>String(x||'').replace(/\D/g,'');
+function index(){IDX={g:new Map(),h:[]};for(const p of P){const k=p.k;if(/^\+/.test(k))IDX.h.push(p);const d=k.replace(/\D/g,'');if(/^\d{12,14}[./]?$/.test(k)){const n=d.replace(/^0+/,'');if(!IDX.g.has(n))IDX.g.set(n,[]);IDX.g.get(n).push(p)}}}
+function gs1(t){t=t.replace(/^\]d2|^\]Q3|^\]C1/,'');const G='\u001d';if(!/^(\(01\)|01)\d{14}/.test(t))return null;
+ t=t.replace(/\((\d{2,4})\)/g,(m,a)=>G+a).replace(/^\u001d/,'');const fix={'01':14,'11':6,'13':6,'15':6,'17':6,'20':2};const r={};let i=0,n=0;
+ while(i<t.length&&n++<20){if(t[i]===G){i++;continue}let ai=t.slice(i,i+2);if(/^(24|25|71|72|91|92|93|94|95|96|97|98|99)$/.test(ai)||/^(240|241|250|251|253|254|400|401|402|403|410|420|421|422|423|710|711|712|713|714|715)/.test(t.slice(i,i+3)))ai=t.slice(i,i+3);
+  if(fix[ai]){r[ai]=t.slice(i+2,i+2+fix[ai]);i+=2+fix[ai]}else{const j=t.indexOf(G,i+ai.length);const e=j<0?t.length:j;r[ai]=t.slice(i+ai.length,e);i=e}}
+ return r}
+const sktFrom=y=>/^\d{6}$/.test(y)?'20'+y.slice(0,2)+'-'+y.slice(2,4):'';
+function hibc(t){if(!/^\+[A-Z]\d{3}/.test(t))return null;t=t.replace(/\*/g,'');const [pri,sec='']=t.split('/');const r={pri,lot:'',skt:''};let s=sec.trim();
+ if(s.startsWith('$$')){s=s.slice(2);const f=s[0];const L={'2':6,'3':6,'4':8,'5':5,'6':7,'7':0}[f];if(L!=null){const d=s.slice(1,1+L);if(f==='3'||f==='4')r.skt=sktFrom(d.slice(0,6));else if(f==='2')r.skt='20'+d.slice(4,6)+'-'+d.slice(0,2);s=s.slice(1+L)}else{const d=s.slice(0,4);if(/^\d{4}$/.test(d))r.skt='20'+d.slice(2)+'-'+d.slice(0,2);s=s.slice(4)}r.lot=s.slice(0,-1)}
+ else if(s.startsWith('$'))r.lot=s.slice(1,-1);else if(/^\d{5}/.test(s)){r.skt='20'+s.slice(0,2)+'-01';r.lot=s.slice(5,-1)}
+ return r}
+const findHibc=pri=>IDX.h.filter(p=>pri===p.k||pri.startsWith(p.k)||p.k.startsWith(pri.slice(0,-1)));
+function lotMatch(p,lot){if(!lot)return null;const n=x=>x.replace(/[\s\-.]/g,'').toUpperCase();const L=n(lot);return p.l.find(x=>n(x)===L)||p.l.find(x=>n(x).replace(/^0+/,'')===L.replace(/^0+/,''))||null}
+function useScan(raw){if(!IDX)index();const txt=raw.trim();let prods=[],lot='',skt='',code='';const g=gs1(txt);
+ if(g){code=g['01'];lot=(g['10']||'').trim();skt=sktFrom(g['17']||'');prods=IDX.g.get(code.replace(/^0+/,''))||[]}
+ else{const h=hibc(txt);if(h){code=h.pri;lot=h.lot;skt=h.skt;prods=findHibc(h.pri)}else{const d=digits(txt);if(d.length>=12&&d.length<=14){code=d;prods=IDX.g.get(d.replace(/^0+/,''))||[]}}}
+ if(!code){$('msg').textContent='Kod okundu ama ürün bilgisi çözülemedi: '+txt.slice(0,60);return}
+ if(prods.length===1&&!lot){const p=prods[0];$('q').value=p.a;search(true);$('msg').textContent='Barkod: '+p.a+' — lot bilgisi yok, aşağıdan lotu seçin.';return}
+ if(prods.length===1){const p=prods[0];const m=lotMatch(p,lot);$('q').value=p.a;search(true);
+  open(m?{k:p.k,a:p.a,l:m,skt}:{k:p.k,a:p.a,l:lot,newLot:true,skt});$('msg').textContent='Okundu: '+p.a+(lot?' · Lot '+lot:'')+(m?'':lot?' (yeni lot)':'');return}
+ if(prods.length>1){$('q').value=prods[0].k.replace(/[./]$/,'');search(true);$('msg').textContent='Bu barkod Logo\'da '+prods.length+' üründe var; doğru olanı seçin'+(lot?'. Lot: '+lot:'')+'.';return}
+ $('msg').textContent='Karekod Logo listesinde eşleşmedi (kod '+code+(lot?', lot '+lot:'')+').';
+ open({k:code,a:'',l:lot,newP:true,skt,note:'Okunan kod: '+code+(lot?' · lot '+lot:'')+'. Logo listesinde eşleşmedi; ürün adını yazın.'})}
+let zx=null;
+function loadZX(){if(zx)return zx;zx=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/zxing-wasm@2/dist/iife/reader/index.js';s.onload=()=>{const Z=window.ZXingWASM;if(!Z)return no();Z.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?'https://cdn.jsdelivr.net/npm/zxing-wasm@2/dist/reader/'+p:pre+p},fireImmediately:true});ok(Z)};s.onerror=()=>{zx=null;no()};document.head.appendChild(s)});return zx}
+const OPT={formats:['DataMatrix','QRCode','Code128','EAN-13','Code39'],tryHarder:true,tryRotate:true,tryInvert:false,maxNumberOfSymbols:1};
+let stream=null,timer=null,busy=false;
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.frequency.value=1200;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},150)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+function stopCam(){clearInterval(timer);timer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').classList.add('hide')}
+function hit(text){stopCam();beep();useScan(text)}
+async function startCam(){if(!P.length)return;$('cam').classList.remove('hide');$('camMsg').textContent='Kamera açılıyor…';
+ let Z;try{Z=await loadZX()}catch(e){$('camMsg').textContent='Okuyucu yüklenemedi; interneti kontrol edin.';return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+ catch(e){$('camMsg').textContent='Kamera açılamadı. Tarayıcıya kamera izni verin ya da Fotoğraf çek düğmesini kullanın.';return}
+ const v=$('vid');v.srcObject=stream;await v.play().catch(()=>{});
+ const tr=stream.getVideoTracks()[0];try{const cap=tr.getCapabilities&&tr.getCapabilities();if(cap&&cap.zoom){await tr.applyConstraints({advanced:[{zoom:Math.min(2,cap.zoom.max)}]})}if(cap&&cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+ $('camMsg').textContent='Karekodu turuncu çerçevenin içine getirin, telefonu sabit tutun.';
+ const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+ timer=setInterval(async()=>{if(busy||!v.videoWidth)return;busy=true;try{const W=v.videoWidth,H=v.videoHeight,s=Math.round(Math.min(W,H)*0.8);c.width=c.height=s;x.drawImage(v,(W-s)/2,(H-s)/2,s,s,0,0,s,s);
+  const r=await Z.readBarcodesFromImageData(x.getImageData(0,0,s,s),OPT);const ok=r.find(b=>b.isValid&&b.text);if(ok)hit(ok.text)}catch(e){}busy=false},180)}
+$('scanBtn').addEventListener('click',startCam);
+$('camX').addEventListener('click',stopCam);
+$('camPhoto').addEventListener('click',()=>$('photo').click());
+$('photo').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;$('camMsg').textContent='Fotoğraf okunuyor…';
+ try{const Z=await loadZX();const r=await Z.readBarcodes(f,{...OPT,tryDownscale:true,maxNumberOfSymbols:3});const ok=r.find(b=>b.isValid&&b.text);
+  if(ok)hit(ok.text);else $('camMsg').textContent='Fotoğrafta karekod okunamadı. Daha yakından ve net çekin.'}catch(err){$('camMsg').textContent='Okunamadı, tekrar deneyin.'}});
+draw();
+}
+</script>
+</body>
+</html>
