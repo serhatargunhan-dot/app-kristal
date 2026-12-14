@@ -182,9 +182,11 @@ function hibc(t){if(!/^\+[A-Z]\d{3}/.test(t))return null;t=t.replace(/\*/g,'');c
  return r}
 const findHibc=pri=>IDX.h.filter(p=>pri===p.k||pri.startsWith(p.k)||p.k.startsWith(pri.slice(0,-1)));
 function lotMatch(p,lot){if(!lot)return null;const n=x=>x.replace(/[\s\-.]/g,'').toUpperCase();const L=n(lot);return p.l.find(x=>n(x)===L)||p.l.find(x=>n(x).replace(/^0+/,'')===L.replace(/^0+/,''))||null}
-function useScan(raw){if(!IDX)index();const txt=raw.trim();let prods=[],lot='',skt='',code='';const g=gs1(txt);
+function useScan(raw){if(!IDX)index();const txt=String(raw).replace(/^[\s\u0000-\u001f\u007f-\u00ff]+/,'').replace(/^\]d2|^\]Q3|^\]C1/,'').trim();let prods=[],lot='',skt='',code='';const g=gs1(txt);
  if(g){code=g['01'];lot=(g['10']||'').trim();skt=sktFrom(g['17']||'');prods=IDX.g.get(code.replace(/^0+/,''))||[]}
  else{const h=hibc(txt);if(h){code=h.pri;lot=h.lot;skt=h.skt;prods=findHibc(h.pri)}else{const d=digits(txt);if(d.length>=12&&d.length<=14){code=d;prods=IDX.g.get(d.replace(/^0+/,''))||[]}}}
+ if(!prods.length){const D=txt.replace(/[^0-9A-Za-z]/g,'');let best=null;for(const [n,ps] of IDX.g){if(n.length>=8&&D.includes(n)&&(!best||n.length>best[0].length))best=[n,ps]}
+  if(best){prods=best[1];code=code||best[0];if(prods.length===1&&!lotMatch(prods[0],lot)){const L=prods[0].l.filter(x=>x&&D.includes(x.replace(/[^0-9A-Za-z]/g,''))).sort((a,b)=>b.length-a.length)[0];if(L)lot=L}if(!skt){const m=D.match(/17(\d{2})(\d{2})\d{2}/);if(m)skt='20'+m[1]+'-'+m[2]}}}
  if(!code){$('msg').textContent='Kod okundu ama ürün bilgisi çözülemedi: '+txt.slice(0,60);return}
  if(prods.length===1&&!lot){const p=prods[0];$('q').value=p.a;search(true);$('msg').textContent='Barkod: '+p.a+' — lot bilgisi yok, aşağıdan lotu seçin.';return}
  if(prods.length===1){const p=prods[0];const m=lotMatch(p,lot);$('q').value=p.a;search(true);
