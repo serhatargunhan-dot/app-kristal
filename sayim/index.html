@@ -182,7 +182,7 @@ function hibc(t){if(!/^\+[A-Z]\d{3}/.test(t))return null;t=t.replace(/\*/g,'');c
  return r}
 const findHibc=pri=>IDX.h.filter(p=>pri===p.k||pri.startsWith(p.k)||p.k.startsWith(pri.slice(0,-1)));
 function lotMatch(p,lot){if(!lot)return null;const n=x=>x.replace(/[\s\-.]/g,'').toUpperCase();const L=n(lot);return p.l.find(x=>n(x)===L)||p.l.find(x=>n(x).replace(/^0+/,'')===L.replace(/^0+/,''))||null}
-function useScan(raw){if(!IDX)index();const txt=String(raw).replace(/^[\s\u0000-\u001f\u007f-\u00ff]+/,'').replace(/^\]d2|^\]Q3|^\]C1/,'').trim();let prods=[],lot='',skt='',code='';const g=gs1(txt);
+function useScan(raw){let byLot=false;if(!IDX)index();const txt=String(raw).replace(/^[\s\u0000-\u001f\u007f-\u00ff]+/,'').replace(/^\]d2|^\]Q3|^\]C1/,'').trim();let prods=[],lot='',skt='',code='';const g=gs1(txt);
  if(g){code=g['01'];lot=(g['10']||'').trim();skt=sktFrom(g['17']||'');prods=IDX.g.get(code.replace(/^0+/,''))||[]}
  else{const h=hibc(txt);if(h){code=h.pri;lot=h.lot;skt=h.skt;prods=findHibc(h.pri)}else{const d=digits(txt);if(d.length>=12&&d.length<=14){code=d;prods=IDX.g.get(d.replace(/^0+/,''))||[]}}}
  if(!prods.length){const D=txt.replace(/[^0-9A-Za-z]/g,'');let best=null;for(const [n,ps] of IDX.g){if(n.length>=8&&D.includes(n)&&(!best||n.length>best[0].length))best=[n,ps]}
@@ -192,9 +192,10 @@ function useScan(raw){if(!IDX)index();const txt=String(raw).replace(/^[\s\u0000-
   if(hits.length){$('q').value=(hits.length===1?hits[0].a:w.join(' '));search(true);$('msg').textContent='Bu QR üreticinin web adresi, lot bilgisi içermez'+(hits.length===1?': '+hits[0].a+'. Lotu aşağıdan seçin':'. Ürünü aşağıdan seçin')+'; kutuda başka bir karekod varsa onu okutun.';return}}catch(e){}
   $('msg').textContent='Bu QR bir web adresi, ürün/lot bilgisi içermiyor. Kutudaki diğer karekodu okutun ya da ürünü adıyla arayın.';return}
  if(!code){$('msg').textContent='Kod okundu ama ürün bilgisi çözülemedi: '+txt.slice(0,60);return}
+ if(!prods.length&&lot){const c=P.filter(p=>lotMatch(p,lot));if(c.length===1){prods=c;byLot=true}else if(c.length>1){$('q').value=lot;search(true);$('msg').textContent='Barkod Logo\'da yok ama lot '+lot+' '+c.length+' üründe var; doğru ürünü seçin.';return}}
  if(prods.length===1&&!lot){const p=prods[0];$('q').value=p.a;search(true);$('msg').textContent='Barkod: '+p.a+' — lot bilgisi yok, aşağıdan lotu seçin.';return}
  if(prods.length===1){const p=prods[0];const m=lotMatch(p,lot);$('q').value=p.a;search(true);
-  open(m?{k:p.k,a:p.a,l:m,skt}:{k:p.k,a:p.a,l:lot,newLot:true,skt});$('msg').textContent='Okundu: '+p.a+(lot?' · Lot '+lot:'')+(m?'':lot?' (yeni lot)':'');return}
+  open(m?{k:p.k,a:p.a,l:m,skt}:{k:p.k,a:p.a,l:lot,newLot:true,skt});$('msg').textContent='Okundu: '+p.a+(lot?' · Lot '+lot:'')+(m?'':lot?' (yeni lot)':'')+(byLot?' — barkod Logo kodundan farklı, lot numarasından bulundu.':'');return}
  if(prods.length>1){$('q').value=prods[0].k.replace(/[./]$/,'');search(true);$('msg').textContent='Bu barkod Logo\'da '+prods.length+' üründe var; doğru olanı seçin'+(lot?'. Lot: '+lot:'')+'.';return}
  $('msg').textContent='Karekod Logo listesinde eşleşmedi (kod '+code+(lot?', lot '+lot:'')+').';
  open({k:code,a:'',l:lot,newP:true,skt,note:'Okunan kod: '+code+(lot?' · lot '+lot:'')+'. Logo listesinde eşleşmedi; ürün adını yazın.'})}
