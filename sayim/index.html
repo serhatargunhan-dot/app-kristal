@@ -187,6 +187,10 @@ function useScan(raw){if(!IDX)index();const txt=String(raw).replace(/^[\s\u0000-
  else{const h=hibc(txt);if(h){code=h.pri;lot=h.lot;skt=h.skt;prods=findHibc(h.pri)}else{const d=digits(txt);if(d.length>=12&&d.length<=14){code=d;prods=IDX.g.get(d.replace(/^0+/,''))||[]}}}
  if(!prods.length){const D=txt.replace(/[^0-9A-Za-z]/g,'');let best=null;for(const [n,ps] of IDX.g){if(n.length>=8&&D.includes(n)&&(!best||n.length>best[0].length))best=[n,ps]}
   if(best){prods=best[1];code=code||best[0];if(prods.length===1&&!lotMatch(prods[0],lot)){const L=prods[0].l.filter(x=>x&&D.includes(x.replace(/[^0-9A-Za-z]/g,''))).sort((a,b)=>b.length-a.length)[0];if(L)lot=L}if(!skt){const m=D.match(/17(\d{2})(\d{2})\d{2}/);if(m)skt='20'+m[1]+'-'+m[2]}}}
+ if(!code&&/^https?:\/\//i.test(txt)){let w=[];try{const u=new URL(txt);const host=u.hostname.replace(/^www\./,'').split('.')[0];const seg=u.pathname.split('/').filter(Boolean).pop()||'';w=seg.replace(/\.[a-z]+$/i,'').split(/[-_+]+/).filter(x=>x&&!/^(produto|product|products|urun|p|tr|en)$/i.test(x));
+  const tryQ=ws=>{const q=ws.map(norm);return P.filter(p=>q.every(x=>p.s.includes(x)))};let hits=tryQ([host,...w]);if(!hits.length)hits=tryQ(w);
+  if(hits.length){$('q').value=(hits.length===1?hits[0].a:w.join(' '));search(true);$('msg').textContent='Bu QR üreticinin web adresi, lot bilgisi içermez'+(hits.length===1?': '+hits[0].a+'. Lotu aşağıdan seçin':'. Ürünü aşağıdan seçin')+'; kutuda başka bir karekod varsa onu okutun.';return}}catch(e){}
+  $('msg').textContent='Bu QR bir web adresi, ürün/lot bilgisi içermiyor. Kutudaki diğer karekodu okutun ya da ürünü adıyla arayın.';return}
  if(!code){$('msg').textContent='Kod okundu ama ürün bilgisi çözülemedi: '+txt.slice(0,60);return}
  if(prods.length===1&&!lot){const p=prods[0];$('q').value=p.a;search(true);$('msg').textContent='Barkod: '+p.a+' — lot bilgisi yok, aşağıdan lotu seçin.';return}
  if(prods.length===1){const p=prods[0];const m=lotMatch(p,lot);$('q').value=p.a;search(true);
@@ -210,12 +214,12 @@ async function startCam(){if(!P.length)return;$('cam').classList.remove('hide');
  $('camMsg').textContent='Karekodu turuncu çerçevenin içine getirin, telefonu sabit tutun.';
  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
  timer=setInterval(async()=>{if(busy||!v.videoWidth)return;busy=true;try{const W=v.videoWidth,H=v.videoHeight,s=Math.round(Math.min(W,H)*0.8);c.width=c.height=s;x.drawImage(v,(W-s)/2,(H-s)/2,s,s,0,0,s,s);
-  const r=await Z.readBarcodesFromImageData(x.getImageData(0,0,s,s),OPT);const ok=r.find(b=>b.isValid&&b.text);if(ok)hit(ok.text)}catch(e){}busy=false},180)}
+  const r=await Z.readBarcodesFromImageData(x.getImageData(0,0,s,s),{...OPT,maxNumberOfSymbols:4});const v=r.filter(b=>b.isValid&&b.text);const ok=v.find(b=>!/^https?:/i.test(b.text))||v[0];if(ok)hit(ok.text)}catch(e){}busy=false},180)}
 $('scanBtn').addEventListener('click',startCam);
 $('camX').addEventListener('click',stopCam);
 $('camPhoto').addEventListener('click',()=>$('photo').click());
 $('photo').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;$('camMsg').textContent='Fotoğraf okunuyor…';
- try{const Z=await loadZX();const r=await Z.readBarcodes(f,{...OPT,tryDownscale:true,maxNumberOfSymbols:3});const ok=r.find(b=>b.isValid&&b.text);
+ try{const Z=await loadZX();const r=await Z.readBarcodes(f,{...OPT,tryDownscale:true,maxNumberOfSymbols:3});const v=r.filter(b=>b.isValid&&b.text);const ok=v.find(b=>!/^https?:/i.test(b.text))||v[0];
   if(ok)hit(ok.text);else $('camMsg').textContent='Fotoğrafta karekod okunamadı. Daha yakından ve net çekin.'}catch(err){$('camMsg').textContent='Okunamadı, tekrar deneyin.'}});
 draw();
 }
