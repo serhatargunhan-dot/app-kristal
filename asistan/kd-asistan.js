@@ -142,6 +142,27 @@
 
   pn.style.display = "none";
   document.body.appendChild(fab); document.body.appendChild(pn);
+
+  // Sitedeki sabit WhatsApp düğmesiyle üst üste binmesin: asistan düğmesini onun hemen üstüne yerleştir
+  function waDugme() {
+    var adaylar = [].slice.call(document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"], [class*="whatsapp" i], [id*="whatsapp" i]'));
+    for (var i = 0; i < adaylar.length; i++) {
+      var el = adaylar[i], r = el.getBoundingClientRect();
+      if (!r.width || !r.height || pn.contains(el)) continue;
+      var x = el, sabit = false;
+      while (x && x !== document.body) { if (getComputedStyle(x).position === "fixed") { sabit = true; break; } x = x.parentElement; }
+      if (sabit && r.right > window.innerWidth * 0.6 && r.bottom > window.innerHeight * 0.6) return r;
+    }
+    return null;
+  }
+  function konumla() {
+    var r = waDugme();
+    var alt = r ? Math.max(20, Math.round(window.innerHeight - r.top + 10)) : 20;
+    fab.style.bottom = alt + "px";
+    var bl = document.querySelector(".kda-bl"); if (bl) bl.style.bottom = (alt + fab.offsetHeight + 10) + "px";
+  }
+  konumla(); window.addEventListener("resize", konumla);
+  [500, 1500, 3000, 6000].forEach(function (ms) { setTimeout(konumla, ms); });
   if (durum.acik) ac();
   window.kdAsistanAc = ac;
 
@@ -158,7 +179,7 @@
       if (window.innerWidth >= 768) { ac(); return; }
       var b = document.createElement("button"); b.type = "button"; b.className = "kda-bl";
       b.textContent = "Hoş geldiniz " + (ad ? ad.split(" ")[0] + " " : "") + "Hocam! 👋 Size nasıl yardımcı olabilirim?";
-      b.style.cssText = "position:fixed;right:16px;bottom:78px;z-index:2147483000;max-width:260px;text-align:left;background:#fff;color:#14213d;border:1px solid #e3e6ee;border-radius:14px 14px 4px 14px;padding:10px 14px;font:inherit;font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(20,33,61,.18);cursor:pointer";
+      b.style.cssText = "position:fixed;right:16px;bottom:" + ((parseInt(fab.style.bottom) || 20) + 58) + "px;z-index:2147483000;max-width:260px;text-align:left;background:#fff;color:#14213d;border:1px solid #e3e6ee;border-radius:14px 14px 4px 14px;padding:10px 14px;font:inherit;font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(20,33,61,.18);cursor:pointer";
       b.addEventListener("click", function () { b.remove(); ac(); });
       document.body.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, 12000);
     }
