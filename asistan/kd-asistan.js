@@ -159,7 +159,6 @@
     var r = waDugme();
     var alt = r ? Math.max(20, Math.round(window.innerHeight - r.top + 10)) : 20;
     fab.style.bottom = alt + "px";
-    var bl = document.querySelector(".kda-bl"); if (bl) bl.style.bottom = (alt + fab.offsetHeight + 10) + "px";
   }
   konumla(); window.addEventListener("resize", konumla);
   [500, 1500, 3000, 6000].forEach(function (ms) { setTimeout(konumla, ms); });
@@ -176,12 +175,8 @@
     function goster(ad) {
       durum.karsilama = "Hoş geldiniz " + (ad ? ad + " " : "") + "Hocam! Ben Kristal asistanınız. Alışverişiniz boyunca size yardımcı olmak için buradayım.";
       kaydet();
-      if (window.innerWidth >= 768) { ac(); return; }
-      var b = document.createElement("button"); b.type = "button"; b.className = "kda-bl";
-      b.textContent = "Hoş geldiniz " + (ad ? ad.split(" ")[0] + " " : "") + "Hocam! 👋 Size nasıl yardımcı olabilirim?";
-      b.style.cssText = "position:fixed;right:16px;bottom:" + ((parseInt(fab.style.bottom) || 20) + 58) + "px;z-index:2147483000;max-width:260px;text-align:left;background:#fff;color:#14213d;border:1px solid #e3e6ee;border-radius:14px 14px 4px 14px;padding:10px 14px;font:inherit;font-size:14px;line-height:1.35;box-shadow:0 8px 24px rgba(20,33,61,.18);cursor:pointer";
-      b.addEventListener("click", function () { b.remove(); ac(); });
-      document.body.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, 12000);
+      // Geniş ekranda asistan açılır; telefonda açılmaz, karşılama asistan açıldığında görünür
+      if (window.innerWidth >= 768) ac();
     }
     var n = 0;
     (function bekle() {
