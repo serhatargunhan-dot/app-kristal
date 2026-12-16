@@ -153,7 +153,7 @@
     if (!uye) { try { sessionStorage.removeItem(BAYRAK); } catch (e) {} return; }
     try { if (sessionStorage.getItem(BAYRAK)) return; sessionStorage.setItem(BAYRAK, "1"); } catch (e) { return; }
     function goster(ad) {
-      durum.karsilama = "Hoş geldiniz " + (ad ? ad + " " : "") + "Hocam! Ben Kristal asistanınız. Alışverişiniz boyunca size yardımcı olmak için buradayım; herhangi bir sorunuz olduğunda bana yazmanızı isterim.";
+      durum.karsilama = "Hoş geldiniz " + (ad ? ad + " " : "") + "Hocam! Ben Kristal asistanınız. Alışverişiniz boyunca size yardımcı olmak için buradayım.";
       kaydet();
       if (window.innerWidth >= 768) { ac(); return; }
       var b = document.createElement("button"); b.type = "button"; b.className = "kda-bl";
