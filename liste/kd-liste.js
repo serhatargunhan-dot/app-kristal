@@ -1,4 +1,4 @@
-/* KD-LISTE: kristaldisdeposu.com "Liste Fiyatla" sayfası.
+/* KD-LISTE: kristaldisdeposu.com "Fiyat Listemi Hazırla" sayfası.
    Sayfada <div id="kd-liste-fiyatla"></div> varsa çalışır (tema bu dosyayı o zaman yükler).
    Liste Supabase "site-liste-fiyatla" fonksiyonuna gider; ürünler sitedeki katalogla eşleştirilir.
    Fiyatlar yalnızca giriş yapmış üyeye gösterilir. Liste ve dosya saklanmaz. */
@@ -69,14 +69,14 @@
   function tl(n) { return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL"; }
 
   kok.innerHTML = ""
-    + '<div class="kdl-bas"><h1>Liste Fiyatla</h1>'
+    + '<div class="kdl-bas"><h1>Fiyat Listemi Hazırla</h1>'
     + "<p>Sipariş listenizi tek tek aramayın. Listenizi yükleyin ya da yapıştırın; her kalemi Kristal Diş Deposu'ndaki karşılığıyla eşleştirelim. Kontrol edin, gerekirse değiştirin, tek tıkla sepete ekleyin.</p>"
     + '<div class="kdl-adim"><span><b>1</b>Listeyi yükleyin</span><span><b>2</b>Eşleşmeleri kontrol edin</span><span><b>3</b>Sepete ekleyin ya da indirin</span></div></div>'
     + '<div class="kdl-kutu kdl-giris-kutu">'
     + (girisli ? "" : '<div class="kdl-uyari">Fiyatlar yalnızca üye diş hekimlerine gösterilir. Eşleştirmeyi şimdi yapabilirsiniz; fiyatları görmek ve sepete eklemek için <a href="/uye-girisi">üye girişi yapın</a>.</div>')
     + '<div class="kdl-giris"><label class="kdl-drop"><input type="file" hidden accept=".xlsx,.xls,.csv,.pdf,.txt,image/*"><strong>Dosya seçin ya da buraya bırakın</strong><small>Excel · PDF · TXT · fotoğraf (en fazla 8 MB)</small><span class="kdl-dosya"></span></label>'
     + '<textarea class="kdl-ta" placeholder="Ya da listenizi buraya yapıştırın. Örnek:&#10;Filtek Z250 A2 – 3 adet&#10;Frank 801 rond frez 5 li&#10;Rulo pamuk 2 paket"></textarea></div>'
-    + '<div class="kdl-btns"><button class="kdl-b kdl-git" type="button">Listeyi Fiyatla</button><button class="kdl-b ik kdl-sil" type="button">Temizle</button>'
+    + '<div class="kdl-btns"><button class="kdl-b kdl-git" type="button">Fiyat Listemi Hazırla</button><button class="kdl-b ik kdl-sil" type="button">Temizle</button>'
     + '<span class="kdl-not">Listeniz ve dosyanız saklanmaz; yalnızca eşleştirme için okunur.</span></div>'
     + '<div class="kdl-durum"></div></div>'
     + '<div class="kdl-sonuc"></div>';
@@ -306,7 +306,7 @@
       if (uye) r.push(u.fiyat != null ? u.fiyat : "", u.fiyat != null ? +(u.fiyat * s.adet).toFixed(2) : "");
       r.push(u.url || ""); return r;
     });
-    var ad = "kristal-liste-" + new Date().toISOString().slice(0, 10);
+    var ad = "kristal-fiyat-listesi-" + new Date().toISOString().slice(0, 10);
     function csvIndir() {
       var csv = "\ufeff" + [basliklar].concat(satir).map(function (r) { return r.map(function (c) { var v = String(c).replace(/"/g, '""'); return /[;"\n]/.test(v) ? '"' + v + '"' : v; }).join(";"); }).join("\n");
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = ad + ".csv"; a.click();
