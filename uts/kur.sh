@@ -4,20 +4,28 @@
 set -e
 if [ "$(id -u)" != "0" ]; then echo "Bu komutu root olarak çalıştırın."; exit 1; fi
 echo "== Kristal ÜTS aracı kuruluyor =="
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 apt-get update -qq >/dev/null && apt-get install -y -qq python3 openssl curl ufw >/dev/null
 mkdir -p /etc/kristal-uts /opt/kristal-uts
 chmod 700 /etc/kristal-uts
 curl -fsSL https://app.kristaldisdeposu.com/uts/araci.py -o /opt/kristal-uts/araci.py
 
-echo
-echo "ÜTS sistem token'ını yapıştırıp Enter'a basın (ekranda görünmez):"
-read -rs TOKEN </dev/tty
-TOKEN="$(echo -n "$TOKEN" | tr -d '[:space:]')"
-if [ -z "$TOKEN" ]; then echo "Token boş, kurulum durdu."; exit 1; fi
+TOKEN=""
+for deneme in 1 2 3; do
+  # önceden basılmış tuşları temizle
+  while read -r -t 0.2 -n 10000 _ </dev/tty; do :; done
+  echo
+  echo "ÜTS sistem token'ını yapıştırıp Enter'a basın (ekranda görünmez):"
+  read -rs TOKEN </dev/tty || true
+  TOKEN="$(printf '%s' "$TOKEN" | tr -d '[:space:]')"
+  if [ -n "$TOKEN" ]; then echo "Token alındı (${#TOKEN} karakter)."; break; fi
+  echo "Token boş geldi, tekrar deneyin."
+done
+if [ -z "$TOKEN" ]; then echo "Token alınamadı, kurulum durdu."; exit 1; fi
 ANAHTAR="$(openssl rand -hex 32)"
-python3 - "$TOKEN" "$ANAHTAR" <<'PY'
-import json, sys
-json.dump({"uts_token": sys.argv[1], "anahtar": sys.argv[2]}, open("/etc/kristal-uts/ayar.json", "w"))
+KUTS_TOKEN="$TOKEN" KUTS_ANAHTAR="$ANAHTAR" python3 - <<'PY'
+import json, os
+json.dump({"uts_token": os.environ["KUTS_TOKEN"], "anahtar": os.environ["KUTS_ANAHTAR"]}, open("/etc/kristal-uts/ayar.json", "w"))
 PY
 openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=kristal-uts" \
   -keyout /etc/kristal-uts/anahtar.pem -out /etc/kristal-uts/sertifika.pem >/dev/null 2>&1
