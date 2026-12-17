@@ -3,6 +3,10 @@
    Fiyat ve stok gösterilmez. Sohbet yalnızca bu sekmede (sessionStorage) tutulur.
    Temaya eklemek: <script src=".../kd-asistan.js" defer></script>  (henüz temaya eklenmedi) */
 (function () {
+  function sohbetId() {
+    try { var k = sessionStorage.getItem("kd-asistan-sohbet"); if (!k) { k = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem("kd-asistan-sohbet", k); } return k; }
+    catch (e) { return null; }
+  }
   if (window.__kdAsistan) return; window.__kdAsistan = 1;
   var FN = "https://aemknifladpzuueyztay.supabase.co/functions/v1/site-asistan";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlbWtuaWZsYWRwenV1ZXl6dGF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyNTk1ODQsImV4cCI6MjEwODgzNTU4NH0.61aWkcU3uTl7E5l_zVH4nvyeJVdErRysHQ_mNtuQc4M";
@@ -81,7 +85,7 @@
     + '<button type="button" class="kda-yeni" title="Yeni sohbet" aria-label="Yeni sohbet">↺</button><button type="button" class="kda-x" aria-label="Kapat">×</button></div>'
     + '<div class="kda-ms" aria-live="polite"></div>'
     + '<div class="kda-ft"><form class="kda-in"><textarea rows="1" maxlength="1500" placeholder="Sorunuzu yazın…" aria-label="Sorunuz"></textarea><button type="submit" aria-label="Gönder">' + SEND + "</button></form>"
-    + '<div class="kda-nt"><span>Yapay zeka yanıtları hata içerebilir; klinik karar hekime aittir. Sorularınız sitede saklanmaz.</span><a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a></div></div>';
+    + '<div class="kda-nt"><span>Yapay zeka yanıtları hata içerebilir; klinik karar hekime aittir. Sohbetler hizmet kalitesini artırmak için kaydedilir.</span><a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a></div></div>';
   var ms = pn.querySelector(".kda-ms"), form = pn.querySelector("form"), ta = pn.querySelector("textarea"), gonder = pn.querySelector('button[type="submit"]');
   var bekliyor = false;
 
@@ -115,7 +119,7 @@
     durum.mesajlar.push({ role: "user", content: metin.slice(0, 1500) });
     bekliyor = true; kaydet(); ciz();
     var gecmis = durum.mesajlar.filter(function (m) { return !m.hata; }).slice(-16).map(function (m) { return { role: m.role, content: m.content }; });
-    fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify({ messages: gecmis }) })
+    fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify({ messages: gecmis, sohbet: sohbetId() }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         if (!x.ok || !x.j.cevap) throw new Error((x.j && x.j.error) || "Yanıt alınamadı.");
