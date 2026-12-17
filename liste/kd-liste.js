@@ -11,6 +11,10 @@
   var XLSX_CDN = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
   var email = typeof window.kdUyeEposta === "string" && window.kdUyeEposta.indexOf("@") > 0 ? window.kdUyeEposta : "";
   var girisli = !!email || !!document.querySelector('a[href="/cikis"]');
+  // İçerik sayfalarında temanın takip kodu yok: üye e-postasını anasayfanın takip kodundan al
+  var epostaHazir = email || !girisli ? Promise.resolve() : fetch("/", { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (h) {
+    var m = h.match(/window\.kdUyeEposta\s*=\s*"([^"]*)"/); if (m && m[1].indexOf("@") > 0) email = m[1];
+  }).catch(function () {});
 
   var css = ""
     + "#kd-liste-fiyatla{--kd:#123a4a;--kd2:#0d2c38;--alt:#b8892b;--yes:#1f7a4d;--sinir:#dfe5e8;font-family:inherit;color:#1d2a30;max-width:1200px;margin:0 auto;padding:8px 4px 40px}"
@@ -147,9 +151,8 @@
   kok.querySelector(".kdl-sil").addEventListener("click", function () { dosya = null; inp.value = ""; ta.value = ""; dosyaAdi(""); durum.innerHTML = ""; sonuc.innerHTML = ""; satirlar = []; });
 
   function istek(govde) {
-    govde.email = email || undefined;
-    return fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(govde) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Bir sorun oluştu, tekrar deneyin."); return j; }); });
+    return epostaHazir.then(function () { govde.email = email || undefined; return fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(govde) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Bir sorun oluştu, tekrar deneyin."); return j; }); }); });
   }
 
   git.addEventListener("click", function () {
