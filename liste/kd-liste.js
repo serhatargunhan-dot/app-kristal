@@ -59,6 +59,7 @@
     + ".kdl-sec li{display:flex;gap:8px;align-items:center;padding:6px;border-radius:8px;cursor:pointer;font-size:13px}.kdl-sec li:hover{background:#fff}"
     + ".kdl-sec li img{width:34px;height:34px;object-fit:contain;flex:none}"
     + ".kdl-alt{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--sinir);padding:12px 0 2px;margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}"
+    + "@media(min-width:900px){.kdl-alt{padding-right:220px}}"
     + ".kdl-top{font-size:18px;font-weight:700;color:var(--kd);margin-right:auto}"
     + "@media(max-width:760px){.kdl-tab thead{display:none}.kdl-tab tr{display:block;border-top:1px solid #e8edef;padding:8px 0}.kdl-tab td{display:block;border:0;padding:4px 2px}.kdl-ist{max-width:none}.kdl-fy{text-align:left}}"
     + "@media print{body *{visibility:hidden}#kd-liste-fiyatla,#kd-liste-fiyatla *{visibility:visible}#kd-liste-fiyatla{position:absolute;left:0;top:0;width:100%}.kdl-giris-kutu,.kdl-alt,.kdl-lnk,.kdl-sec,.kdl-bas .kdl-adim{display:none!important}.kdl-adet{border:0}}";
