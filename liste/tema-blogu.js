@@ -29,12 +29,17 @@
       li.innerHTML = '<a href="' + SAYFA + '">' + ikon + ETIKET.toLocaleUpperCase("tr") + "</a>";
       ul.appendChild(li);
     }
-    var mob = document.querySelector(".mobile-navigation");
-    if (mob) {
-      var d = document.createElement("div"); d.id = "kd-fl-mob";
-      d.innerHTML = '<a href="' + SAYFA + '">' + ikon + ETIKET + "</a>";
-      mob.insertBefore(d, mob.firstChild);
-    }
+    // Mobil menü sayfa açıldıktan sonra oluşuyor: hazır olana kadar birkaç kez dene
+    var deneme = 0;
+    (function mobil() {
+      var mob = document.querySelector(".mobile-navigation");
+      if (mob && !document.getElementById("kd-fl-mob")) {
+        var d = document.createElement("div"); d.id = "kd-fl-mob";
+        d.innerHTML = '<a href="' + SAYFA + '">' + ikon + ETIKET + "</a>";
+        mob.insertBefore(d, mob.firstChild);
+      }
+      if (!document.getElementById("kd-fl-mob") && ++deneme < 20) setTimeout(mobil, 500);
+    })();
     var ust = document.querySelector(".menu-items");
     if (ust) {
       var li2 = document.createElement("li"); li2.className = "kd-fl-ust";
