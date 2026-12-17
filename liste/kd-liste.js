@@ -261,11 +261,11 @@
       if (window.IdeaApp && IdeaApp.helpers && IdeaApp.helpers.ajaxRequest) {
         IdeaApp.helpers.ajaxRequest({ method: "POST", url: IdeaApp.routing.generate("/cart/add_item"), data: veri,
           success: function (r) { try { if (window.IdeaCart && r && r.data && r.data.cart) IdeaCart.setData(r.data.cart); } catch (x) {} ok(true); },
-          error: function () { ok(false); } });
+          error: function (x) { var m = ""; try { m = (x.responseJSON || JSON.parse(x.responseText)).errorMessage || ""; } catch (y) {} ok(m || false); } });
       } else {
         var fd = new URLSearchParams(); Object.keys(veri).forEach(function (k) { fd.append(k, veri[k]); });
         fetch("/cart/add_item", { method: "POST", body: fd, credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" } })
-          .then(function (r) { ok(r.ok); }).catch(function () { ok(false); });
+          .then(function (r) { if (r.ok) return ok(true); r.json().then(function (j) { ok(j.errorMessage || false); }).catch(function () { ok(false); }); }).catch(function () { ok(false); });
       }
     });
   }
@@ -275,12 +275,20 @@
     btn.disabled = true; var eski = btn.textContent, basarisiz = [];
     for (var i = 0; i < secili.length; i++) {
       btn.textContent = "Ekleniyor… " + (i + 1) + "/" + secili.length;
-      if (!(await bir(secili[i].urun, secili[i].adet))) basarisiz.push(secili[i].urun.ad);
+      var r = await bir(secili[i].urun, secili[i].adet);
+      if (r !== true) basarisiz.push({ ad: secili[i].urun.ad, url: secili[i].urun.url, m: typeof r === "string" ? r : "" });
     }
     btn.textContent = eski; btn.disabled = false;
-    if (basarisiz.length) hata(basarisiz.length + " ürün sepete eklenemedi: " + basarisiz.slice(0, 5).join(", ") + (basarisiz.length > 5 ? "…" : ""));
+    var eskiH = sonuc.querySelectorAll(".kdl-sepet-not"); for (var z = 0; z < eskiH.length; z++) eskiH[z].remove();
+    if (basarisiz.length) {
+      var hb = document.createElement("div"); hb.className = "kdl-hata kdl-sepet-not";
+      hb.innerHTML = "<b>" + basarisiz.length + " ürün sepete eklenemedi:</b><ul style=\"margin:6px 0 0 18px;padding:0\">" + basarisiz.map(function (b) {
+        return '<li><a href="' + e(b.url) + '" target="_blank" rel="noopener">' + e(b.ad) + "</a>" + (b.m ? " – " + e(b.m) : "") + "</li>";
+      }).join("") + '</ul><div style="margin-top:6px">Bu ürünler için ürün sayfasından seçenek seçebilir ya da <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp\'tan</a> bize sorabilirsiniz.</div>';
+      sonuc.querySelector(".kdl-kutu").appendChild(hb);
+    }
     if (basarisiz.length < secili.length) {
-      var git2 = document.createElement("div"); git2.className = "kdl-uyari"; git2.style.marginTop = "10px";
+      var git2 = document.createElement("div"); git2.className = "kdl-uyari kdl-sepet-not"; git2.style.marginTop = "10px";
       git2.innerHTML = (secili.length - basarisiz.length) + ' ürün sepetinize eklendi. <a href="/sepet"><b>Sepete git →</b></a>';
       sonuc.querySelector(".kdl-kutu").appendChild(git2);
     }
