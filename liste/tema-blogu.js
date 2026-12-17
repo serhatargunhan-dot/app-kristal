@@ -17,7 +17,7 @@
       + "#kd-fl-btn{display:flex;align-items:center;margin-left:auto;align-self:center}"
       + "#kd-fl-btn a{background:linear-gradient(135deg,#c9a24a,#9c7424)!important;color:#fff!important;font-weight:800;font-size:13px;border-radius:8px;height:40px;line-height:1;padding:0 12px!important;white-space:nowrap;text-decoration:none;display:inline-flex;gap:6px;align-items:center;box-shadow:0 2px 6px rgba(156,116,36,.35)}"
       + "#kd-fl-btn a:hover{filter:brightness(1.06)}"
-      + "@media(min-width:992px){#navigation>ul>li:not(#kd-fl-btn)>a{padding-left:8px!important;padding-right:8px!important;white-space:nowrap}}"
+      + "@media(min-width:992px){#navigation ul>li:not(#kd-fl-btn)>a{padding-left:8px!important;padding-right:8px!important;white-space:nowrap}}"
       + "@media(max-width:991px){#kd-fl-btn{order:-1;margin:10px 12px;align-self:stretch}#kd-fl-btn a{width:100%;justify-content:center;height:44px}}"
       + ".kd-fl-ust a{color:#b8892d!important;font-weight:800}";
     document.head.appendChild(st);
