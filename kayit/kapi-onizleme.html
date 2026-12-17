@@ -1,0 +1,98 @@
+<style>
+#kd-kapi{--alt:#b8892d;--alt2:#d9b25f;--koyu:#2b2825;--yazi:#2a2724;--gri:#6d665e;--zemin:#f7f3ea;font-family:Nunito,Arial,sans-serif;color:var(--yazi);background:var(--zemin);min-height:100vh}
+#kd-kapi *{box-sizing:border-box}
+#kd-kapi a{text-decoration:none}
+.kk-ust{background:#fff;border-bottom:1px solid #ece4d2}
+.kk-ust-i{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+.kk-ust img{height:52px;width:auto}
+.kk-ust nav{margin-left:auto;display:flex;gap:10px;align-items:center}
+.kk-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:12px 22px;font-weight:800;font-size:15px;line-height:1;border:1.5px solid transparent;cursor:pointer}
+.kk-b.dolu{background:linear-gradient(135deg,#c9a24a,#9c7424);color:#fff;box-shadow:0 4px 14px rgba(156,116,36,.28)}
+.kk-b.dolu:hover{filter:brightness(1.05)}
+.kk-b.cizgi{border-color:var(--alt);color:#8a6a22;background:#fff}
+.kk-b.cizgi:hover{background:#fbf6ea}
+.kk-ana{max-width:1180px;margin:0 auto;padding:46px 20px 30px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
+.kk-rozet{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #e7d6ae;color:#8a6a22;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px}
+.kk-ana h1{font-size:44px;line-height:1.08;margin:18px 0 14px;font-weight:900;color:var(--koyu);letter-spacing:-.5px}
+.kk-ana h1 em{font-style:normal;color:var(--alt)}
+.kk-ana p.kk-giris{font-size:17px;line-height:1.6;color:var(--gri);margin:0 0 24px;max-width:560px}
+.kk-dugmeler{display:flex;gap:12px;flex-wrap:wrap}
+.kk-dugmeler .kk-b{padding:15px 28px;font-size:16px}
+.kk-yonet{margin-top:22px;font-size:13px;line-height:1.55;color:var(--gri);max-width:560px;border-left:3px solid var(--alt2);padding:2px 0 2px 12px}
+.kk-kart{background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(60,45,20,.10);border:1px solid #efe6d3;overflow:hidden}
+.kk-kart-bas{background:var(--koyu);color:#f3dfae;padding:16px 22px;font-weight:800;font-size:14px;letter-spacing:.3px;display:flex;gap:8px;align-items:center}
+.kk-adim{display:flex;gap:14px;padding:16px 22px;border-top:1px solid #f1eadb}
+.kk-adim:first-of-type{border-top:0}
+.kk-no{flex:none;width:34px;height:34px;border-radius:50%;background:#f7ecd2;color:#8a6a22;font-weight:900;display:flex;align-items:center;justify-content:center}
+.kk-adim b{display:block;font-size:15.5px;color:var(--koyu);margin-bottom:3px}
+.kk-adim span{font-size:13.5px;color:var(--gri);line-height:1.5}
+.kk-kart-alt{padding:14px 22px 18px;background:#fbf8f1;font-size:13px;color:var(--gri);line-height:1.5}
+.kk-kart-alt a{color:#8a6a22;font-weight:800}
+.kk-bant{max-width:1180px;margin:0 auto;padding:10px 20px 40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kk-kutu{background:#fff;border:1px solid #efe6d3;border-radius:14px;padding:18px 20px}
+.kk-kutu h3{margin:0 0 8px;font-size:16px;color:var(--koyu);font-weight:900}
+.kk-kutu p{margin:0;font-size:14px;line-height:1.55;color:var(--gri)}
+.kk-markalar{max-width:1180px;margin:0 auto;padding:0 20px 44px}
+.kk-markalar h2{font-size:15px;font-weight:900;color:var(--koyu);margin:0 0 12px}
+.kk-m{display:flex;flex-wrap:wrap;gap:10px}
+.kk-m span{background:#fff;border:1px solid #e7d6ae;border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;color:#5b4a2a}
+.kk-alt{background:var(--koyu);color:#d9d2c5}
+.kk-alt-i{max-width:1180px;margin:0 auto;padding:26px 20px;display:flex;flex-wrap:wrap;gap:18px 40px;font-size:13.5px;line-height:1.6}
+.kk-alt b{color:#f3dfae}
+.kk-alt a{color:#d9d2c5;text-decoration:underline}
+.kk-alt .kk-linkler{margin-left:auto;display:flex;flex-direction:column;gap:2px}
+@media (max-width:900px){
+  .kk-ana{grid-template-columns:1fr;padding-top:30px;gap:28px}
+  .kk-ana h1{font-size:32px}
+  .kk-bant{grid-template-columns:1fr}
+  .kk-ust img{height:42px}
+  .kk-ust nav .kk-b{padding:10px 14px;font-size:14px}
+  .kk-alt .kk-linkler{margin-left:0}
+}
+@media (max-width:480px){.kk-ust nav .kk-b.cizgi{display:none}.kk-dugmeler .kk-b{flex:1}}
+</style>
+<div id="kd-kapi">
+  <header class="kk-ust"><div class="kk-ust-i">
+    <a href="/"><img src="https://www.kristaldisdeposu.com/idea/hy/90/themes/selftpl_68a31aa3a0c2a/assets/uploads/logo.png" alt="Kristal Diş Deposu"></a>
+    <nav><a class="kk-b cizgi" href="/uye-girisi">Giriş Yap</a><a class="kk-b dolu" href="/uye-ol">Üye Ol</a></nav>
+  </div></header>
+
+  <section class="kk-ana">
+    <div>
+      <span class="kk-rozet">&#128737; Yalnızca sağlık meslek mensuplarına özel</span>
+      <h1>Diş hekimlerine özel <em>dental tedarik</em> sitesi</h1>
+      <p class="kk-giris">Ürünlerimizi ve fiyatlarımızı görmek için üye girişi yapın. Henüz üye değilseniz birkaç dakikada başvurun; üyeliğiniz doğrulandıktan sonra tüm ürünlere erişebilirsiniz.</p>
+      <div class="kk-dugmeler">
+        <a class="kk-b dolu" href="/uye-girisi">Üye Girişi &rarr;</a>
+        <a class="kk-b cizgi" href="/uye-ol">Yeni Üyelik Başvurusu</a>
+      </div>
+      <p class="kk-yonet">Sitemiz, Tıbbi Cihaz Satış, Reklam ve Tanıtım Yönetmeliği uyarınca yalnızca diş hekimlerine, sağlık kuruluşlarına ve diş hekimliği öğrencilerine hizmet vermektedir. Ürün ve fiyat bilgileri yalnızca doğrulanmış üyelere gösterilir.</p>
+    </div>
+
+    <div class="kk-kart">
+      <div class="kk-kart-bas">&#9670; Üyelik nasıl işler?</div>
+      <div class="kk-adim"><div class="kk-no">1</div><div><b>Başvurunuzu yapın</b><span>Ad soyad, telefon ve e-posta bilgilerinizle üye olun.</span></div></div>
+      <div class="kk-adim"><div class="kk-no">2</div><div><b>Kaydınız doğrulanır</b><span>Muayenehanenizin TC kimlik no'su ya da kliniğinizin vergi no'su Sağlık Bakanlığı ÜTS sisteminden otomatik kontrol edilir; öğrenciler öğrenci belgesi yükler.</span></div></div>
+      <div class="kk-adim"><div class="kk-no">3</div><div><b>Alışverişe başlayın</b><span>Onaydan sonra tüm ürünleri, fiyatları ve kampanyaları görürsünüz.</span></div></div>
+      <div class="kk-kart-alt">Başvurunuzla ilgili sorunuz mu var? <a href="https://wa.me/905340867700" target="_blank" rel="noopener">WhatsApp: 0534 086 77 00</a></div>
+    </div>
+  </section>
+
+  <section class="kk-bant">
+    <div class="kk-kutu"><h3>Kimler üye olabilir?</h3><p>Diş hekimleri, muayenehaneler, ağız ve diş sağlığı merkezleri, hastaneler ile diş hekimliği öğrencileri.</p></div>
+    <div class="kk-kutu"><h3>Orijinal ve faturalı ürün</h3><p>Tüm ürünler yetkili kaynaklardan, faturalı olarak gönderilir.</p></div>
+    <div class="kk-kutu"><h3>Kayseri'den Türkiye'ye</h3><p>Cumhuriyet Mah. Tennuri Sok. No:13/C, Melikgazi / Kayseri. Cumartesi 09:00–16:00 açığız.</p></div>
+  </section>
+
+  <section class="kk-markalar">
+    <h2>Distribütörü olduğumuz markalar</h2>
+    <div class="kk-m"><span>Frank Dental</span><span>Otto Leibinger</span><span>DRM</span></div>
+  </section>
+
+  <footer class="kk-alt"><div class="kk-alt-i">
+    <div><b>Kristal Diş Deposu</b><br>Cumhuriyet Mah. Tennuri Sok. No:13/C<br>Melikgazi / Kayseri</div>
+    <div><b>İletişim</b><br>Telefon / WhatsApp: 0534 086 77 00<br>info@kristaldisdeposu.com</div>
+    <div class="kk-linkler"><a href="/iletisim">İletişim</a><a href="/sayfa/kisisel-veriler-politikasi">Kişisel Verilerin Korunması</a><a href="/sayfa/gizlilik-ve-guvenlik">Gizlilik ve Güvenlik</a><a href="/sayfa/mesafeli-satis-sozlesmesi">Mesafeli Satış Sözleşmesi</a></div>
+  </div></footer>
+</div>
+<script>window.kdAsistanMod="kapi";</script>
