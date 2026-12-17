@@ -31,7 +31,7 @@
     }
     // Mobil menü sayfa açıldıktan sonra oluşuyor: hazır olana kadar birkaç kez dene
     var deneme = 0;
-    (function mobil() {
+    function mobil() {
       var mob = document.querySelector(".mobile-navigation");
       if (mob && !document.getElementById("kd-fl-mob")) {
         var d = document.createElement("div"); d.id = "kd-fl-mob";
@@ -39,7 +39,9 @@
         mob.insertBefore(d, mob.firstChild);
       }
       if (!document.getElementById("kd-fl-mob") && ++deneme < 20) setTimeout(mobil, 500);
-    })();
+    }
+    mobil();
+    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".toggle-bar")) setTimeout(function () { deneme = 0; mobil(); }, 150); }, true);
     var ust = document.querySelector(".menu-items");
     if (ust) {
       var li2 = document.createElement("li"); li2.className = "kd-fl-ust";
