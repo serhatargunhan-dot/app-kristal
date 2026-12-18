@@ -16,7 +16,8 @@
   var KAPI_SAYFA = window.kdAsistanMod === "kapi";
   var KAPI = KAPI_SAYFA || ![].slice.call(document.querySelectorAll("a")).some(function (a) { return /\/cikis(\b|$)/i.test(a.getAttribute("href") || "") || /^\s*çıkış\s*$/i.test(a.textContent || ""); });
   var KEY = KAPI ? "kd-asistan-kapi-v1" : "kd-asistan-v1";
-  var ONERILER = KAPI ? ["Nasıl üye olurum?", "Klinikte çalışıyorum, muayenehanem yok", "Öğrenciyim, üye olabilir miyim?", "Şifremi unuttum / giriş yapamıyorum"] : ["Apex bulucu entegre endomotor önerir misin?", "Biyoseramik kanal patları arasındaki farklar neler?", "Bulk fill kompozit mi, katmanlı kompozit mi?", "Sipariş ve kargo hakkında bilgi"];
+  var UYE_OL = "📝 Sohbetten üye ol";
+  var ONERILER = KAPI ? [UYE_OL, "Nasıl üye olurum?", "Klinikte çalışıyorum, muayenehanem yok", "Öğrenciyim, üye olabilir miyim?", "Şifremi unuttum / giriş yapamıyorum"] : ["Apex bulucu entegre endomotor önerir misin?", "Biyoseramik kanal patları arasındaki farklar neler?", "Bulk fill kompozit mi, katmanlı kompozit mi?", "Sipariş ve kargo hakkında bilgi"];
 
   var css = ".kda-in .kda-ek{background:#f1ece2;color:#8a6a22}.kda-bf{border:1px solid #e3dccf;background:#faf7f1;border-radius:12px;padding:12px;margin:8px 0;font-size:13.5px}.kda-bf label{display:block;margin:6px 0 2px;font-weight:600}.kda-bf input,.kda-bf select{width:100%;box-sizing:border-box;height:36px;border:1px solid #cfc6b6;border-radius:8px;padding:0 10px;font:inherit;background:#fff}.kda-bf .b{display:flex;gap:8px;margin-top:10px}.kda-bf .b button{flex:1;height:36px;border:0;border-radius:8px;font-weight:700;cursor:pointer}.kda-bf .b .g{background:#b8892e;color:#fff}.kda-bf .b .v{background:#e9e4da;color:#5b554c}"
     + ""
@@ -115,6 +116,8 @@
         }).join("") + "</div>";
       }
     });
+    var sihirAcik = durum.sihir && durum.sihir.adim && durum.sihir.adim !== "bitti";
+    if (KAPI && durum.mesajlar.length && !sihirAcik && !bekliyor) h += '<div class="kda-on"><button type="button">' + esc(UYE_OL) + "</button></div>";
     if (bekliyor) h += '<div class="kda-m a kda-ld" aria-label="Yanıt hazırlanıyor"><i></i><i></i><i></i></div>';
     ms.innerHTML = h;
     if (window.__kdKart) window.__kdKart(ms);
@@ -147,7 +150,7 @@
   fab.addEventListener("click", ac);
   pn.querySelector(".kda-x").addEventListener("click", kapat);
   pn.querySelector(".kda-yeni").addEventListener("click", function () { if (bekliyor) return; durum.mesajlar = []; durum.urunler = {}; kaydet(); ciz(); });
-  ms.addEventListener("click", function (e) { var b = e.target.closest(".kda-on button"); if (b) sor(b.textContent); });
+  ms.addEventListener("click", function (e) { var b = e.target.closest(".kda-on button"); if (!b) return; if (b.textContent === UYE_OL && window.kdUyelikBaslat) { window.kdUyelikBaslat(true); return; } sor(b.textContent); });
   form.addEventListener("submit", function (e) { e.preventDefault(); var v = ta.value; ta.value = ""; ta.style.height = ""; sor(v); });
   ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit")); } });
   ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; });
@@ -412,10 +415,10 @@
       if (sh().adim === "belge") gizliDosya.click();
     });
 
-    function sihirbaziBaslat() {
+    function sihirbaziBaslat(dugmeden) {
       var s = sh();
-      if (!s || !s.adim || s.adim === "bitti") { durum.sihir = { adim: "secim" }; kaydet(); }
-      ac();
+      if (!s || !s.adim || s.adim === "bitti") { durum.sihir = { adim: "secim" }; if (dugmeden === true) yerel("user", UYE_OL.replace(/^\S+\s/, "")); kaydet(); }
+      ac(); ciz();
     }
     window.kdUyelikBaslat = sihirbaziBaslat;
     // ↺ yeni sohbet: sihirbaz baştan
