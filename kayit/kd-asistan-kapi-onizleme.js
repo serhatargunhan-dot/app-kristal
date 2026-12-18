@@ -414,8 +414,9 @@
     var ILK = "kd-kapi-ilk-v1";
     try {
       if (!localStorage.getItem(ILK) && !localStorage.getItem("kd-uye-gorundu")) { localStorage.setItem(ILK, String(Date.now())); setTimeout(sihirbaziBaslat, 1200); }
-      else if (durum.acik && !sh()) { durum.sihir = { adim: "secim" }; kaydet(); ciz(); }
+      else if (durum.acik && !sh()) { durum.sihir = { adim: "secim" }; kaydet(); }
     } catch (e) { }
+    if (durum.acik) ciz(); // sayfa yenilendiyse yarım kalan adımın kutusunu yeniden göster
   })();
 
   // Giriş yapan hekimi karşıla: oturumda bir kez, sağ altta asistan açılır (dar ekranda konuşma balonu).
