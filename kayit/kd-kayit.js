@@ -1,6 +1,6 @@
 /* KD-KAYIT: /uye-ol sayfasında mesleki doğrulama adımı.
    Meslek "Diş Hekimiyim" -> TC kimlik no (muayenehane) ya da klinik vergi no ÜTS'den doğrulanır.
-   Meslek "Öğrencisiyim"  -> öğrenci belgesi yüklenir (elle onay).
+   ya da diploma / mezun belgesi yüklenir. Meslek "Öğrencisiyim" -> öğrenci belgesi yüklenir. Belgeleri yapay zeka okur.
    Depo / hekim değil      -> üyelik formu gönderilemez.
    Doğrulanmadan "Kaydet" düğmesi çalışmaz; doğrulama kodu "Diploma No / Öğrenci No" alanına eklenir (yönetici panelde görür). */
 (function () {
@@ -58,6 +58,8 @@
         + '<div class="r"><input type="text" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="TC kimlik no veya vergi no" aria-label="TC kimlik no veya vergi no"><button type="button">Doğrula</button></div>'
         + '<small>Numaranız yalnızca ÜTS kontrolü için kullanılır ve açık olarak saklanmaz.</small>';
       var inp = kutu.querySelector("input"), btn = kutu.querySelector("button");
+      kutu.appendChild(belgeKutusu("hekim_belge", "Numarayı bilmiyor musunuz?",
+        "Klinikte ya da kamuda çalışıyorsanız e-Devlet'ten alacağınız <b>YÖK mezun belgesini</b>, diplomanızın fotoğrafını ya da Diş Hekimleri Odası belgenizi yükleyin. Belgeniz asistanımız tarafından hemen kontrol edilir."));
       inp.addEventListener("input", function () { inp.value = inp.value.replace(/\D/g, "").slice(0, 11); });
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); btn.click(); } });
       btn.addEventListener("click", function () {
@@ -76,10 +78,11 @@
       });
     }
 
-    function ogrenci() {
-      kutu.innerHTML = '<h4>Öğrenci belgesi</h4><p>e-Devlet\'ten aldığınız <b>öğrenci belgesini</b> ya da öğrenci kimliğinizin fotoğrafını yükleyin (PDF, JPG veya PNG, en fazla 5 MB). Belgeniz kontrol edildikten sonra üyeliğiniz açılır.</p>'
-        + '<div class="r"><input type="file" accept="application/pdf,image/*" aria-label="Öğrenci belgesi"><button type="button">Belgeyi gönder</button></div>';
-      var inp = kutu.querySelector("input"), btn = kutu.querySelector("button");
+    function belgeKutusu(islem, baslik, aciklama) {
+      var d = document.createElement("div");
+      d.innerHTML = '<h4 style="margin-top:14px">' + baslik + '</h4><p>' + aciklama + '</p>'
+        + '<div class="r"><input type="file" accept="application/pdf,image/*" aria-label="Belge"><button type="button">Belgeyi gönder</button></div>';
+      var inp = d.querySelector("input"), btn = d.querySelector("button");
       btn.addEventListener("click", function () {
         var f = inp.files && inp.files[0];
         if (!f) { msj("no", "Önce belgeyi seçin."); return; }
@@ -88,7 +91,9 @@
         var okuyucu = new FileReader();
         okuyucu.onload = function () {
           var ad = ((fm.querySelector('[name="firstname"]') || {}).value || "") + " " + ((fm.querySelector('[name="surname"]') || {}).value || "");
-          var p = cagir({ islem: "ogrenci", dosya: okuyucu.result, tip: tip, ad: ad.trim() }, btn); if (!p) return;
+          if (ad.trim().length < 3) { msj("no", "Önce formdaki adınızı ve soyadınızı yazın; belgedeki adla karşılaştırılacak."); return; }
+          var p = cagir({ islem: islem, dosya: okuyucu.result, tip: tip, ad: ad.trim() }, btn); if (!p) return;
+          msj("bilgi", "Belgeniz okunuyor, birkaç saniye sürebilir…");
           p.then(function (j) {
             if (j && j.ok) { tamamla(j.kod, "belge yüklendi"); inp.disabled = true; btn.style.display = "none"; msj("ok", "✓ " + esc(j.mesaj)); }
             else msj("no", esc((j && (j.mesaj || j.error)) || "Belge gönderilemedi.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
@@ -96,18 +101,39 @@
         };
         okuyucu.readAsDataURL(f);
       });
+      return d;
+    }
+
+    function ogrenci() {
+      kutu.innerHTML = "";
+      kutu.appendChild(belgeKutusu("ogrenci", "Öğrenci belgesi",
+        "e-Devlet'ten aldığınız <b>öğrenci belgesini</b> ya da öğrenci kimliğinizin fotoğrafını yükleyin (PDF, JPG veya PNG, en fazla 5 MB). Belgeniz asistanımız tarafından hemen kontrol edilir."));
+      kutu.firstChild.querySelector("h4").style.marginTop = "0";
     }
 
     function uygunDegil() {
       kutu.innerHTML = '<h4>Üyelik koşulu</h4><p>Sağlık Bakanlığı mevzuatı gereği sitemiz yalnızca <b>diş hekimleri, diş klinikleri ve diş hekimliği öğrencilerine</b> açıktır.</p><p>Sorularınız için <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a> hattımıza yazabilirsiniz.</p>';
     }
 
+    // Asistan sohbetinde belge ile doğrulanmışsa (son 2 gün, aynı tarayıcı) adımı tamamlanmış say
+    function sohbettenGelen(tur) {
+      try {
+        var d = JSON.parse(localStorage.getItem("kd-dogrulama") || "null");
+        if (!d || d.tur !== tur || Date.now() - d.t > 2 * 864e5) return false;
+        if (!em.value.trim()) em.value = d.email;
+        if (em.value.trim().toLowerCase() !== d.email) return false;
+        tamamla(d.kod, "belge yüklendi");
+        msj("ok", "✓ Belgeniz asistan üzerinden alındı (" + esc(d.kod) + "). Formu tamamlayıp Kaydet'e basabilirsiniz.");
+        return true;
+      } catch (e) { return false; }
+    }
+
     function secim() {
       sifirla();
       var t = (sel.options[sel.selectedIndex] || {}).text || "";
       kutu.style.display = "";
-      if (/Hekimiyim/i.test(t)) hekim();
-      else if (/Öğrenci/i.test(t)) ogrenci();
+      if (/Hekimiyim/i.test(t)) { hekim(); sohbettenGelen("hekim_belge"); }
+      else if (/Öğrenci/i.test(t)) { ogrenci(); sohbettenGelen("ogrenci"); }
       else if (/Deposu|Değilim/i.test(t)) uygunDegil();
       else kutu.style.display = "none";
     }

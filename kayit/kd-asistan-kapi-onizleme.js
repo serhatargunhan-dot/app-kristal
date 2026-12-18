@@ -16,7 +16,8 @@
   var KEY = KAPI ? "kd-asistan-kapi-v1" : "kd-asistan-v1";
   var ONERILER = KAPI ? ["Nasıl üye olurum?", "Klinikte çalışıyorum, muayenehanem yok", "Öğrenciyim, üye olabilir miyim?", "Şifremi unuttum / giriş yapamıyorum"] : ["Apex bulucu entegre endomotor önerir misin?", "Biyoseramik kanal patları arasındaki farklar neler?", "Bulk fill kompozit mi, katmanlı kompozit mi?", "Sipariş ve kargo hakkında bilgi"];
 
-  var css = ""
+  var css = ".kda-in .kda-ek{background:#f1ece2;color:#8a6a22}.kda-bf{border:1px solid #e3dccf;background:#faf7f1;border-radius:12px;padding:12px;margin:8px 0;font-size:13.5px}.kda-bf label{display:block;margin:6px 0 2px;font-weight:600}.kda-bf input,.kda-bf select{width:100%;box-sizing:border-box;height:36px;border:1px solid #cfc6b6;border-radius:8px;padding:0 10px;font:inherit;background:#fff}.kda-bf .b{display:flex;gap:8px;margin-top:10px}.kda-bf .b button{flex:1;height:36px;border:0;border-radius:8px;font-weight:700;cursor:pointer}.kda-bf .b .g{background:#b8892e;color:#fff}.kda-bf .b .v{background:#e9e4da;color:#5b554c}"
+    + ""
     + ".kda-fab{position:fixed;right:20px;bottom:20px;z-index:2147482000;display:flex;align-items:center;gap:8px;background:#1c1d22;color:#fff;border:0;border-radius:999px;padding:12px 18px 12px 14px;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25)}"
     + ".kda-fab:hover{background:#2a2b31}.kda-fab svg{color:#e2b85c}"
     + ".kda-pn{position:fixed;right:20px;bottom:20px;z-index:2147482001;width:390px;max-width:calc(100vw - 24px);height:600px;max-height:calc(100vh - 40px);background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;font-family:inherit;color:#222}"
@@ -42,6 +43,7 @@
     + ".kda-nt{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px;font-size:11px;color:#888;line-height:1.3}.kda-nt a{color:#1d9b50;font-weight:700;text-decoration:none;white-space:nowrap}";
 
   var BOT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>';
+  var EK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>';
   var SEND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>';
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -86,7 +88,7 @@
   pn.innerHTML = '<div class="kda-hd">' + BOT + '<div class="t"><b>Kristal Asistan</b><small>' + (KAPI ? "Üyelik ve giriş sorularınız için" : "Ürün, malzeme ve klinik sorularınız için") + '</small></div>'
     + '<button type="button" class="kda-yeni" title="Yeni sohbet" aria-label="Yeni sohbet">↺</button><button type="button" class="kda-x" aria-label="Kapat">×</button></div>'
     + '<div class="kda-ms" aria-live="polite"></div>'
-    + '<div class="kda-ft"><form class="kda-in"><textarea rows="1" maxlength="1500" placeholder="Sorunuzu yazın…" aria-label="Sorunuz"></textarea><button type="submit" aria-label="Gönder">' + SEND + "</button></form>"
+    + '<div class="kda-ft"><form class="kda-in">' + (KAPI ? '<button type="button" class="kda-ek" title="Belge ekle (öğrenci belgesi, diploma)" aria-label="Belge ekle">' + EK + '</button><input type="file" class="kda-dosya" accept="application/pdf,image/*" hidden>' : '') + '<textarea rows="1" maxlength="1500" placeholder="Sorunuzu yazın…" aria-label="Sorunuz"></textarea><button type="submit" aria-label="Gönder">' + SEND + "</button></form>"
     + '<div class="kda-nt"><span>Yapay zeka yanıtları hata içerebilir; klinik karar hekime aittir. Sohbetler hizmet kalitesini artırmak için kaydedilir.</span><a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a></div></div>';
   var ms = pn.querySelector(".kda-ms"), form = pn.querySelector("form"), ta = pn.querySelector("textarea"), gonder = pn.querySelector('button[type="submit"]');
   var bekliyor = false;
@@ -121,7 +123,7 @@
     if (!metin || bekliyor) return;
     durum.mesajlar.push({ role: "user", content: metin.slice(0, 1500) });
     bekliyor = true; kaydet(); ciz();
-    var gecmis = durum.mesajlar.filter(function (m) { return !m.hata; }).slice(-16).map(function (m) { return { role: m.role, content: m.content }; });
+    var gecmis = durum.mesajlar.filter(function (m) { return !m.hata && !m.yerel; }).slice(-16).map(function (m) { return { role: m.role, content: m.content }; });
     fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(KAPI ? { messages: gecmis, sohbet: sohbetId(), mod: "kapi" } : { messages: gecmis, sohbet: sohbetId() }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
@@ -171,6 +173,56 @@
   [500, 1500, 3000, 6000].forEach(function (ms) { setTimeout(konumla, ms); });
   if (durum.acik) ac();
   window.kdAsistanAc = ac;
+
+  // Kapı modu: belge ekle (öğrenci belgesi / diploma / mezun belgesi). Asistan okur; doğrulama Üye Ol sayfasına taşınır.
+  if (KAPI) (function () {
+    var DOGRULA = FN.replace("site-asistan", "uye-dogrula");
+    var ekBtn = pn.querySelector(".kda-ek"), dosya = pn.querySelector(".kda-dosya");
+    function yerel(rol, metin) { durum.mesajlar.push({ role: rol, content: metin, yerel: true }); kaydet(); ciz(); }
+    ekBtn.addEventListener("click", function () { if (!bekliyor) dosya.click(); });
+    dosya.addEventListener("change", function () {
+      var f = dosya.files && dosya.files[0]; dosya.value = "";
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { yerel("assistant", "Belge en fazla 5 MB olabilir. Daha küçük bir dosya ya da fotoğraf deneyin."); return; }
+      var eski = pn.querySelector(".kda-bf"); if (eski) eski.remove();
+      var k = document.createElement("div"); k.className = "kda-bf";
+      k.innerHTML = '<b>' + esc(f.name).slice(0, 60) + '</b>'
+        + '<label>Bu belge</label><select><option value="ogrenci">Öğrenci belgem (diş hekimliği öğrencisiyim)</option><option value="hekim_belge">Diploma / mezun belgem (diş hekimiyim)</option></select>'
+        + '<label>Ad soyad</label><input type="text" autocomplete="name" maxlength="80">'
+        + '<label>Üye olurken kullanacağınız e-posta</label><input type="email" autocomplete="email" maxlength="120">'
+        + '<div class="b"><button type="button" class="v">Vazgeç</button><button type="button" class="g">Gönder</button></div>';
+      ms.appendChild(k); k.scrollIntoView({ block: "end" });
+      var sec = k.querySelector("select"), ad = k.querySelectorAll("input")[0], ep = k.querySelectorAll("input")[1];
+      k.querySelector(".v").addEventListener("click", function () { k.remove(); });
+      k.querySelector(".g").addEventListener("click", function () {
+        var e = ep.value.trim(), a = ad.value.trim();
+        if (a.length < 3) { ad.focus(); return; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { ep.focus(); return; }
+        var tur = sec.value; k.remove();
+        var tip = f.type || (/\.pdf$/i.test(f.name) ? "application/pdf" : "image/jpeg");
+        var r = new FileReader();
+        r.onload = function () {
+          yerel("user", "📎 " + f.name + " (" + (tur === "ogrenci" ? "öğrenci belgesi" : "diploma / mezun belgesi") + ")");
+          bekliyor = true; ciz();
+          fetch(DOGRULA, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON },
+            body: JSON.stringify({ islem: tur, email: e, ad: a, dosya: r.result, tip: tip }) })
+            .then(function (x) { return x.json().catch(function () { return {}; }); })
+            .then(function (j) {
+              if (j && j.ok) {
+                try { localStorage.setItem("kd-dogrulama", JSON.stringify({ kod: j.kod, email: e.toLowerCase(), tur: tur, ad: a, t: Date.now() })); } catch (er) {}
+                yerel("assistant", (j.dogrulandi ? "✓ Belgeniz kontrol edildi ve uygun bulundu." : "Belgeniz alındı; ekibimiz kontrol ettikten sonra üyeliğiniz açılacak.")
+                  + "\n\nŞimdi [Üye Ol](" + "https://www.kristaldisdeposu.com/uye-ol" + ") sayfasında **aynı e-posta** (" + e + ") ile formu doldurup Kaydet'e basın. Doğrulama adımı tamamlanmış görünecek.");
+              } else {
+                yerel("assistant", ((j && (j.mesaj || j.error)) || "Belge gönderilemedi.") + " Sorun devam ederse [WhatsApp ile yazın](" + WA + ").");
+              }
+            })
+            .catch(function () { yerel("assistant", "Bağlantı kurulamadı. Biraz sonra tekrar deneyin ya da [WhatsApp ile yazın](" + WA + ")."); })
+            .then(function () { bekliyor = false; kaydet(); ciz(); });
+        };
+        r.readAsDataURL(f);
+      });
+    });
+  })();
 
   // Giriş yapan hekimi karşıla: oturumda bir kez, sağ altta asistan açılır (dar ekranda konuşma balonu).
   // Ad, IdeaSoft takip kodundaki {email} (window.kdUyeEposta) ile site-uye-ad fonksiyonundan alınır; bulunamazsa adsız karşılar.
