@@ -252,6 +252,11 @@
       + "#kdu .asis{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;padding:10px;border:1px solid #e7d6ae;border-radius:10px;background:#fffaf0;font:inherit;font-size:14px;font-weight:700;color:#6b5a33;cursor:pointer}#kdu .asis:hover{background:#fff3d9}#kdu .asis u{color:#8a6a22}"
       + "#kdu .ipucu{font-size:12.5px;color:#8a8278;margin-top:10px;line-height:1.5}#kdu .ipucu a{color:#8a6a22;font-weight:700}"
       + "#kdu .m{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:14px;line-height:1.45}#kdu .m.no{background:#fdecec;color:#8a1c1c}#kdu .m.bilgi{background:#f4efe4;color:#5b554c}"
+      + "#kdu .m.red{background:#fdecec;border:1.5px solid #f1a9a9;color:#a3261b;font-weight:800;display:flex;gap:10px;align-items:center;animation:kduIn .35s ease-out,kduSalla .5s .35s ease-in-out}"
+      + "#kdu .m.red .ik{flex:none;width:24px;height:24px;border-radius:50%;background:#d93b30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}"
+      + "@keyframes kduIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}"
+      + "@keyframes kduSalla{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}"
+      + "@media (prefers-reduced-motion:reduce){#kdu .m.red{animation:none}}"
       + "#kdu .m.ok{background:#e9f7ee;border:1px solid #b9e2c6;color:#17632f;font-weight:800;display:flex;gap:10px;align-items:center}#kdu .tik{flex:none;width:24px;height:24px;border-radius:50%;background:#1f9d4c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}"
       + "#kdu,#kdm,#kdu-bekle{flex:0 0 100%;max-width:100%;width:100%}"
       + "#kdu-bekle{background:#fff;border:1px dashed #e3d3a8;border-radius:14px;padding:16px 18px;color:var(--g);font-size:14px;text-align:center;margin:0 0 20px}"
@@ -360,7 +365,7 @@
             ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div>');
             ki.querySelectorAll("input,button:not(.asis)").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
             formuAc(bb, j.kod, "ÜTS doğrulandı", "hekim");
-          } else if (j && j.sonuc) { t.belge = true; ciz('<div class="m bilgi">Kaydınız doğrulanamadı. Belge ile devam edelim.</div>'); }
+          } else if (j && j.sonuc) { t.belge = true; ciz('<div class="m red" role="alert"><span class="ik">!</span>Kaydınız doğrulanamadı. Belge ile devam edelim.</div>'); }
           else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Doğrulanamadı.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
         });
         return;
