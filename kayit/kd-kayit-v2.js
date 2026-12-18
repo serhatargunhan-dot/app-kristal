@@ -225,6 +225,7 @@
       + "#kdu .ipucu{font-size:12.5px;color:#8a8278;margin-top:10px;line-height:1.5}#kdu .ipucu a{color:#8a6a22;font-weight:700}"
       + "#kdu .m{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:14px;line-height:1.45}#kdu .m.no{background:#fdecec;color:#8a1c1c}#kdu .m.bilgi{background:#f4efe4;color:#5b554c}"
       + "#kdu .m.ok{background:#e9f7ee;border:1px solid #b9e2c6;color:#17632f;font-weight:800;display:flex;gap:10px;align-items:center}#kdu .tik{flex:none;width:24px;height:24px;border-radius:50%;background:#1f9d4c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}"
+      + "#kdu,#kdm,#kdu-bekle{flex:0 0 100%;max-width:100%;width:100%}"
       + "#kdu-bekle{background:#fff;border:1px dashed #e3d3a8;border-radius:14px;padding:16px 18px;color:var(--g);font-size:14px;text-align:center;margin:0 0 20px}"
       + "#kdu-form-bas{display:flex;gap:10px;align-items:center;margin:0 0 12px;font-weight:900;font-size:18px}#kdu-form-bas .no{flex:none;width:30px;height:30px;border-radius:50%;background:#f7ecd2;color:#8a6a22;display:flex;align-items:center;justify-content:center;font-size:14px}"
       + "#kdm{margin:34px 0 10px;font-family:inherit;color:#2b2825}#kdm .bas{text-align:center;margin-bottom:20px}#kdm .bas small{color:#b8892e;font-weight:900;letter-spacing:.6px;font-size:12px;text-transform:uppercase}"
