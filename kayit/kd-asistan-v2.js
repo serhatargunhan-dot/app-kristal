@@ -283,7 +283,7 @@
       if (tur === "hekim") { yerel("user", "Diş hekimiyim"); yerel("assistant", "Harika! Önce mesleğinizi doğrulayalım, ardından üyeliğinizi hemen açalım."); adim("uts", { tur: "uts" }); }
       else if (tur === "ogrenci") { yerel("user", "Diş hekimliği öğrencisiyim"); yerel("assistant", "Hoş geldiniz! Öğrenci belgenizle üyeliğinizi açabiliriz."); adim("belge", { tur: "ogrenci" }); }
       else if (tur === "giris") { durum.sihir = { adim: "bitti" }; durum.acik = false; kaydet(); location.href = "/uye-girisi"; }
-      else { yerel("user", "Bir sorum var"); yerel("assistant", "Tabii, sorunuzu aşağıya yazın. Üye olmaya hazır olduğunuzda yeniden başlatmak için yukarıdaki ↺ düğmesine basabilirsiniz."); adim("bitti"); setTimeout(function () { ta.focus(); }, 50); }
+      else { yerel("user", "Bir sorum var"); yerel("assistant", "Tabii, sorunuzu aşağıya yazın. Üye olmaya hazır olduğunuzda **Sohbetten üye ol** düğmesine basmanız yeterli."); adim("bitti"); setTimeout(function () { ta.focus(); }, 50); }
     }
 
     function utsDogrula() {
@@ -422,7 +422,7 @@
     }
     window.kdUyelikBaslat = sihirbaziBaslat;
     // ↺ yeni sohbet: sihirbaz baştan
-    pn.querySelector(".kda-yeni").addEventListener("click", function () { if (bekliyor || mesgul) return; taslak = {}; sifre = { a: "", b: "" }; dosyaSec = null; durum.sihir = { adim: "secim" }; kaydet(); ciz(); });
+    pn.querySelector(".kda-yeni").addEventListener("click", function () { if (bekliyor || mesgul) return; taslak = {}; sifre = { a: "", b: "" }; dosyaSec = null; durum.sihir = null; kaydet(); ciz(); });
     // Kapıdaki "Üye Ol" düğmeleri sihirbazı açar (bağlantı yedek olarak kalır)
     if (KAPI_SAYFA) document.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest('a[href="/uye-ol"],a[href$="kristaldisdeposu.com/uye-ol"]');
