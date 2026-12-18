@@ -314,16 +314,6 @@
           kilitle(false);
           if (!j.ok || !j.kod) return uyari(hata(j));
           dosyaSec = null;
-          // Hekim belge yolu: belge alındıktan sonra Üye Ol sayfasına geçer; sayfa ad, e-posta ve çalışma alanını doldurur, belge adımını tamamlanmış gösterir
-          if (tur === "hekim_belge") {
-            try { localStorage.setItem("kd-dogrulama", JSON.stringify({ kod: j.kod, email: e, tur: tur, ad: a, t: Date.now() })); } catch (er) { }
-            yerel("user", "📎 " + f.name);
-            yerel("assistant", (j.dogrulandi ? "✓ Belgeniz kontrol edildi ve uygun bulundu." : "Belgeniz alındı; ekibimiz kontrol edecek.")
-              + " Sizi üyelik formuna yönlendiriyorum: telefonunuzu ve şifrenizi yazıp **Kaydet**'e basmanız yeterli.");
-            durum.sihir = { adim: "bitti" }; kaydet(); ciz();
-            setTimeout(function () { location.href = "/uye-ol"; }, 2200);
-            return;
-          }
           var p = a.split(/\s+/); if (!taslak.ad) taslak.ad = p.slice(0, -1).join(" ") || p[0]; if (!taslak.soyad && p.length > 1) taslak.soyad = p[p.length - 1];
           yerel("user", "📎 " + f.name);
           yerel("assistant", j.dogrulandi ? "✓ Belgeniz kontrol edildi ve uygun bulundu. Son adım: üyelik bilgileriniz."

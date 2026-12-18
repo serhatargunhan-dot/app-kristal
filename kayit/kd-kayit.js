@@ -170,19 +170,6 @@
       else kutu.style.display = "none";
     }
     sel.addEventListener("change", secim);
-    // Asistandan belgeyle gelen: çalışma alanını seç, ad-soyad ve e-postayı doldur (sohbette yüklenen belge yeniden istenmez)
-    (function asistandanGelen() {
-      try {
-        var d = JSON.parse(localStorage.getItem("kd-dogrulama") || "null");
-        if (!d || Date.now() - d.t > 2 * 864e5 || sel.selectedIndex > 0) return;
-        var hedef = d.tur === "ogrenci" ? /Öğrenci/i : d.tur === "hekim_belge" ? /Hekimiyim/i : null; if (!hedef) return;
-        for (var i = 0; i < sel.options.length; i++) if (hedef.test(sel.options[i].text)) { sel.selectedIndex = i; break; }
-        if (em && !em.value.trim()) em.value = d.email;
-        var p = String(d.ad || "").trim().split(/\s+/), ad = fm.querySelector('[name="firstname"]'), soyad = fm.querySelector('[name="surname"]');
-        if (p.length > 1) { if (ad && !ad.value) ad.value = p.slice(0, -1).join(" "); if (soyad && !soyad.value) soyad.value = p[p.length - 1]; }
-        else if (ad && !ad.value && p[0]) ad.value = p[0];
-      } catch (e) { }
-    })();
     if (sel.selectedIndex > 0) secim();
 
     // Doğrulanmadan formun gönderilmesini engelle ("Kaydet" düğmesi)
