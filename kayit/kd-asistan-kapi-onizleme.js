@@ -88,7 +88,7 @@
   pn.innerHTML = '<div class="kda-hd">' + BOT + '<div class="t"><b>Kristal Asistan</b><small>' + (KAPI ? "Üyelik ve giriş sorularınız için" : "Ürün, malzeme ve klinik sorularınız için") + '</small></div>'
     + '<button type="button" class="kda-yeni" title="Yeni sohbet" aria-label="Yeni sohbet">↺</button><button type="button" class="kda-x" aria-label="Kapat">×</button></div>'
     + '<div class="kda-ms" aria-live="polite"></div>'
-    + '<div class="kda-ft"><form class="kda-in">' + (KAPI ? '<button type="button" class="kda-ek" title="Belge ekle (öğrenci belgesi, diploma)" aria-label="Belge ekle">' + EK + '</button><input type="file" class="kda-dosya" accept="application/pdf,image/*" hidden>' : '') + '<textarea rows="1" maxlength="1500" placeholder="Sorunuzu yazın…" aria-label="Sorunuz"></textarea><button type="submit" aria-label="Gönder">' + SEND + "</button></form>"
+    + '<div class="kda-ft"><form class="kda-in">' + (KAPI ? '<button type="button" class="kda-ek" title="Belge ekle (öğrenci belgesi, diploma)" aria-label="Belge ekle">' + EK + '</button>' : '') + '<textarea rows="1" maxlength="1500" placeholder="Sorunuzu yazın…" aria-label="Sorunuz"></textarea><button type="submit" aria-label="Gönder">' + SEND + "</button></form>"
     + '<div class="kda-nt"><span>Yapay zeka yanıtları hata içerebilir; klinik karar hekime aittir. Sohbetler hizmet kalitesini artırmak için kaydedilir.</span><a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a></div></div>';
   var ms = pn.querySelector(".kda-ms"), form = pn.querySelector("form"), ta = pn.querySelector("textarea"), gonder = pn.querySelector('button[type="submit"]');
   var bekliyor = false;
@@ -97,9 +97,9 @@
     var h = "";
     if (durum.karsilama) h += '<div class="kda-m a"><p>' + esc(durum.karsilama) + '</p></div>';
     if (!durum.mesajlar.length) {
-      if (!durum.karsilama && KAPI) h += '<div class="kda-m a"><p>Merhaba, ben Kristal Diş Deposu\'nun üyelik asistanıyım. Sitemiz diş hekimleri, klinikler ve diş hekimliği öğrencilerine açıktır.</p><p>Üyelik, kayıt doğrulaması ya da giriş konusunda sorularınızı yanıtlayabilirim.</p></div>';
+      if (!durum.karsilama && KAPI) h += '<div class="kda-m a"><p>Hoş geldiniz! Ben Kristal Diş Deposu\'nun asistanıyım. Sitemiz yalnızca <b>diş hekimleri</b> ve <b>diş hekimliği öğrencilerine</b> açıktır.</p><p>Üyeliğinizi birlikte, buradan 2 dakikada açalım.</p></div>';
       else if (!durum.karsilama) h += '<div class="kda-m a"><p>Merhaba, ben Kristal Diş Deposu\'nun yapay zeka asistanıyım. Ürün bulma, karşılaştırma, malzeme ve cihaz kullanımı ya da klinik konularda sorularınızı yanıtlayabilirim.</p><p>Fiyatları üye girişi yaptıktan sonra ürün sayfalarında görebilirsiniz.</p></div>';
-      h += '<div class="kda-on">' + ONERILER.map(function (o) { return '<button type="button">' + esc(o) + "</button>"; }).join("") + "</div>";
+      if (!(KAPI && durum.sihir && durum.sihir.adim && durum.sihir.adim !== "bitti")) h += '<div class="kda-on">' + ONERILER.map(function (o) { return '<button type="button">' + esc(o) + "</button>"; }).join("") + "</div>";
     }
     durum.mesajlar.forEach(function (m, i) {
       if (m.role === "user") h += '<div class="kda-m u">' + esc(m.content) + "</div>";
@@ -114,6 +114,7 @@
     });
     if (bekliyor) h += '<div class="kda-m a kda-ld" aria-label="Yanıt hazırlanıyor"><i></i><i></i><i></i></div>';
     ms.innerHTML = h;
+    if (window.__kdKart) window.__kdKart(ms);
     ms.scrollTop = ms.scrollHeight;
     gonder.disabled = bekliyor;
   }
@@ -174,54 +175,247 @@
   if (durum.acik) ac();
   window.kdAsistanAc = ac;
 
-  // Kapı modu: belge ekle (öğrenci belgesi / diploma / mezun belgesi). Asistan okur; doğrulama Üye Ol sayfasına taşınır.
+  // Kapı modu: baştan sona üyelik sihirbazı (hekim: ÜTS ya da belge; öğrenci: belge) -> bilgiler + şifre -> üyelik açılır -> otomatik giriş.
+  // Şifre yalnızca bu sayfanın belleğinde durur; sohbete, sessionStorage'a ya da asistana gitmez. Üyeliği uye-kayit açar (IdeaSoft API).
   if (KAPI) (function () {
-    var DOGRULA = FN.replace("site-asistan", "uye-dogrula");
-    var ekBtn = pn.querySelector(".kda-ek"), dosya = pn.querySelector(".kda-dosya");
-    function yerel(rol, metin) { durum.mesajlar.push({ role: rol, content: metin, yerel: true }); kaydet(); ciz(); }
-    ekBtn.addEventListener("click", function () { if (!bekliyor) dosya.click(); });
-    dosya.addEventListener("change", function () {
-      var f = dosya.files && dosya.files[0]; dosya.value = "";
-      if (!f) return;
-      if (f.size > 5 * 1024 * 1024) { yerel("assistant", "Belge en fazla 5 MB olabilir. Daha küçük bir dosya ya da fotoğraf deneyin."); return; }
-      var eski = pn.querySelector(".kda-bf"); if (eski) eski.remove();
-      var k = document.createElement("div"); k.className = "kda-bf";
-      k.innerHTML = '<b>' + esc(f.name).slice(0, 60) + '</b>'
-        + '<label>Bu belge</label><select><option value="ogrenci">Öğrenci belgem (diş hekimliği öğrencisiyim)</option><option value="hekim_belge">Diploma / mezun belgem (diş hekimiyim)</option></select>'
-        + '<label>Ad soyad</label><input type="text" autocomplete="name" maxlength="80">'
-        + '<label>Üye olurken kullanacağınız e-posta</label><input type="email" autocomplete="email" maxlength="120">'
-        + '<div class="b"><button type="button" class="v">Vazgeç</button><button type="button" class="g">Gönder</button></div>';
-      ms.appendChild(k); k.scrollIntoView({ block: "end" });
-      var sec = k.querySelector("select"), ad = k.querySelectorAll("input")[0], ep = k.querySelectorAll("input")[1];
-      k.querySelector(".v").addEventListener("click", function () { k.remove(); });
-      k.querySelector(".g").addEventListener("click", function () {
-        var e = ep.value.trim(), a = ad.value.trim();
-        if (a.length < 3) { ad.focus(); return; }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { ep.focus(); return; }
-        var tur = sec.value; k.remove();
-        var tip = f.type || (/\.pdf$/i.test(f.name) ? "application/pdf" : "image/jpeg");
-        var r = new FileReader();
-        r.onload = function () {
-          yerel("user", "📎 " + f.name + " (" + (tur === "ogrenci" ? "öğrenci belgesi" : "diploma / mezun belgesi") + ")");
-          bekliyor = true; ciz();
-          fetch(DOGRULA, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON },
-            body: JSON.stringify({ islem: tur, email: e, ad: a, dosya: r.result, tip: tip }) })
-            .then(function (x) { return x.json().catch(function () { return {}; }); })
-            .then(function (j) {
-              if (j && j.ok) {
-                try { localStorage.setItem("kd-dogrulama", JSON.stringify({ kod: j.kod, email: e.toLowerCase(), tur: tur, ad: a, t: Date.now() })); } catch (er) {}
-                yerel("assistant", (j.dogrulandi ? "✓ Belgeniz kontrol edildi ve uygun bulundu." : "Belgeniz alındı; ekibimiz kontrol ettikten sonra üyeliğiniz açılacak.")
-                  + "\n\nŞimdi [Üye Ol](" + "https://www.kristaldisdeposu.com/uye-ol" + ") sayfasında **aynı e-posta** (" + e + ") ile formu doldurup Kaydet'e basın. Doğrulama adımı tamamlanmış görünecek.");
-              } else {
-                yerel("assistant", ((j && (j.mesaj || j.error)) || "Belge gönderilemedi.") + " Sorun devam ederse [WhatsApp ile yazın](" + WA + ").");
-              }
-            })
-            .catch(function () { yerel("assistant", "Bağlantı kurulamadı. Biraz sonra tekrar deneyin ya da [WhatsApp ile yazın](" + WA + ")."); })
-            .then(function () { bekliyor = false; kaydet(); ciz(); });
-        };
-        r.readAsDataURL(f);
-      });
+    var DOGRULA = FN.replace("site-asistan", "uye-dogrula"), KAYIT = FN.replace("site-asistan", "uye-kayit");
+    var SITE = "https://www.kristaldisdeposu.com";
+    var H = { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON };
+    var taslak = {}, sifre = { a: "", b: "" }, dosyaSec = null, mesgul = false;
+    function sh() { return durum.sihir || null; }
+    function adim(a, ek) { durum.sihir = durum.sihir || {}; durum.sihir.adim = a; if (ek) for (var k in ek) durum.sihir[k] = ek[k]; kaydet(); ciz(); }
+    function yerel(rol, metin) { durum.mesajlar.push({ role: rol, content: metin, yerel: true }); kaydet(); }
+    function post(url, govde) {
+      return fetch(url, { method: "POST", headers: H, body: JSON.stringify(govde) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.__ok = r.ok; return j; }); });
+    }
+    function hata(j, yedek) { return (j && (j.error || j.mesaj)) || yedek || "Bir sorun oldu. Tekrar deneyin ya da WhatsApp'tan yazın."; }
+    var EPOSTA = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+    var css2 = ".kds{border:1px solid #e3d3a8;background:#fffdf8;border-radius:14px;padding:12px;margin:2px 0 12px;font-size:13.5px}"
+      + ".kds h4{margin:0 0 8px;font-size:14px;color:#2b2825}.kds p{margin:0 0 8px;color:#5b554c;line-height:1.45}"
+      + ".kds label{display:block;margin:8px 0 3px;font-weight:700;color:#3a352f}.kds input[type=text],.kds input[type=email],.kds input[type=tel],.kds input[type=password]{width:100%;box-sizing:border-box;height:40px;border:1px solid #cfc6b6;border-radius:9px;padding:0 11px;font:inherit;font-size:15px;background:#fff}"
+      + ".kds input:focus{outline:none;border-color:#b8892e;box-shadow:0 0 0 3px rgba(184,137,46,.15)}"
+      + ".kds .iki{display:flex;gap:8px}.kds .iki>div{flex:1;min-width:0}"
+      + ".kds .sec{display:flex;flex-direction:column;gap:7px}.kds .sec button{text-align:left;border:1px solid #e3d3a8;background:#fff;border-radius:11px;padding:11px 12px;font:inherit;font-weight:700;color:#3a2d12;cursor:pointer}.kds .sec button small{display:block;font-weight:400;color:#7a7166;margin-top:2px}.kds .sec button:hover{background:#fff6e0;border-color:#c9a24f}"
+      + ".kds .ana{width:100%;height:42px;margin-top:12px;border:0;border-radius:10px;background:linear-gradient(135deg,#c9a24a,#9c7424);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.kds .ana:disabled{opacity:.55;cursor:default}"
+      + ".kds .alt{display:block;margin-top:9px;background:none;border:0;padding:0;color:#8a6a22;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;text-align:left}"
+      + ".kds .onay{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:400;color:#4a443c;line-height:1.4}.kds .onay input{margin-top:2px;width:17px;height:17px;flex:none;accent-color:#b8892e}"
+      + ".kds .onay a{color:#8a6a22;font-weight:700;text-decoration:underline;cursor:pointer}"
+      + ".kds .uy{color:#a3261b;font-size:12.5px;margin-top:6px;min-height:0}.kds .dosya{display:flex;align-items:center;gap:8px;border:1.5px dashed #d4c29a;border-radius:10px;padding:10px;cursor:pointer;color:#6b5a33;background:#fff}"
+      + ".kds .ipucu{font-size:12px;color:#8a8278;margin-top:4px}"
+      + ".kdm{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;z-index:5}.kdm>div{margin:auto;background:#fff;border-radius:14px;width:92%;max-height:86%;display:flex;flex-direction:column}"
+      + ".kdm .i{overflow:auto;padding:14px 16px;font-size:13px;line-height:1.5}.kdm .k{border:0;border-top:1px solid #eee;background:#faf7f1;height:44px;font:inherit;font-weight:800;color:#8a6a22;cursor:pointer;border-radius:0 0 14px 14px}";
+    var st2 = document.createElement("style"); st2.textContent = css2; document.head.appendChild(st2);
+
+    function g(k) { return esc(taslak[k] || ""); }
+    function alan(k, etiket, tip, ek) {
+      return '<label>' + etiket + '</label><input data-k="' + k + '" type="' + tip + '" value="' + (tip === "password" ? "" : g(k)) + '"' + (ek || "") + ">";
+    }
+    function kartHtml(s) {
+      switch (s.adim) {
+        case "secim":
+          return '<div class="kds"><h4>Nasıl devam edelim?</h4><div class="sec">'
+            + '<button type="button" data-s="hekim">🦷 Diş hekimiyim<small>ÜTS kaydınızla ya da diplomanızla 2 dakikada üye olun</small></button>'
+            + '<button type="button" data-s="ogrenci">🎓 Diş hekimliği öğrencisiyim<small>Öğrenci belgenizle üye olun</small></button>'
+            + '<button type="button" data-s="giris">🔑 Zaten üyeyim<small>Giriş yapın ya da şifrenizi yenileyin</small></button>'
+            + '<button type="button" data-s="soru">💬 Bir sorum var<small>Aşağıya yazın, yanıtlayayım</small></button></div></div>';
+        case "uts":
+          return '<div class="kds"><h4>1/2 · Mesleki doğrulama</h4>'
+            + '<p>Kendi <b>TC kimlik numaranızı</b> (muayenehane sahibiyseniz) ya da çalıştığınız <b>kliniğin vergi numarasını</b> yazın. ÜTS (Ürün Takip Sistemi) kaydından anında kontrol ediyoruz; numara saklanmaz.</p>'
+            + alan("email", "E-posta adresiniz", "email", ' autocomplete="email" maxlength="120"')
+            + alan("no", "TC kimlik no / Vergi no", "text", ' inputmode="numeric" maxlength="11" autocomplete="off"')
+            + '<div class="uy"></div><button type="button" class="ana" data-e="uts">Doğrula</button>'
+            + '<button type="button" class="alt" data-e="belgeye">Numarayı bilmiyorum / ÜTS kaydım yok → diploma ile devam et</button></div>';
+        case "belge":
+          var og = s.tur === "ogrenci";
+          return '<div class="kds"><h4>1/2 · ' + (og ? "Öğrenci belgesi" : "Diploma ya da mezun belgesi") + '</h4>'
+            + '<p>' + (og ? "e-Devlet'ten alacağınız <b>öğrenci belgesini</b> (PDF) ya da öğrenci kartınızın fotoğrafını ekleyin."
+                          : "<b>Diploma</b>, e-Devlet <b>YÖK mezun belgesi</b> ya da <b>diş hekimleri odası</b> belgenizi ekleyin (PDF ya da fotoğraf).") + ' Belge yalnızca üyelik kontrolü için kullanılır.</p>'
+            + alan("adsoyad", "Ad soyad (belgedeki gibi)", "text", ' autocomplete="name" maxlength="80"')
+            + alan("email", "E-posta adresiniz", "email", ' autocomplete="email" maxlength="120"')
+            + '<label>Belge</label><div class="dosya" data-e="dosya">📎 <span>' + (dosyaSec ? esc(dosyaSec.name).slice(0, 50) : "Dosya seçin (en fazla 5 MB)") + '</span></div>'
+            + '<div class="uy"></div><button type="button" class="ana" data-e="belge">Belgeyi gönder</button>'
+            + (og ? "" : '<button type="button" class="alt" data-e="utsye">← TC / vergi numarasıyla doğrulamaya dön</button>') + '</div>';
+        case "bilgi":
+          return '<div class="kds"><h4>2/2 · Üyelik bilgileri</h4>'
+            + '<p>E-posta: <b>' + esc(s.email) + '</b></p>'
+            + '<div class="iki"><div>' + alan("ad", "Adınız", "text", ' autocomplete="given-name" maxlength="60"') + '</div><div>' + alan("soyad", "Soyadınız", "text", ' autocomplete="family-name" maxlength="60"') + '</div></div>'
+            + alan("cep", "Cep telefonu", "tel", ' autocomplete="tel" placeholder="05xx xxx xx xx" maxlength="16"')
+            + '<label>Şifre belirleyin</label><input data-p="a" type="password" autocomplete="new-password" maxlength="40">'
+            + '<label>Şifre (tekrar)</label><input data-p="b" type="password" autocomplete="new-password" maxlength="40">'
+            + '<div class="ipucu">En az 6 karakter. Şifreniz bu sohbete yazılmaz, doğrudan üyeliğinize kaydedilir.</div>'
+            + '<label class="onay"><input type="checkbox" data-c="sozlesme"' + (taslak.sozlesme ? " checked" : "") + '><span><a data-m="user-agreement-wrapper">Üyelik sözleşmesini</a> kabul ediyorum, <a data-m="personal-data-agreement-wrapper">Aydınlatma Metnini</a> okudum.</span></label>'
+            + '<label class="onay"><input type="checkbox" data-c="ileti"' + (taslak.ileti ? " checked" : "") + '><span>Kampanya ve yeniliklerden e-posta / SMS ile haberdar olmak istiyorum (isteğe bağlı).</span></label>'
+            + '<div class="uy"></div><button type="button" class="ana" data-e="kayit">Üyeliğimi oluştur</button></div>';
+        case "aktif":
+          return '<div class="kds"><h4>✓ Üyeliğiniz açıldı</h4><p>Giriş yapılıyor…</p><button type="button" class="ana" data-e="giris">Giriş yap</button></div>';
+        case "bekliyor":
+          return '<div class="kds"><h4>Başvurunuz alındı</h4><p>Belgeniz ekibimizce kontrol edildikten sonra üyeliğiniz açılacak. Ardından <b>' + esc(s.email) + '</b> ve belirlediğiniz şifreyle giriş yapabilirsiniz.</p><p>Acil bir siparişiniz varsa <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp\'tan yazın</a>.</p></div>';
+        case "zaten":
+          return '<div class="kds"><h4>Bu e-postayla üyeliğiniz var</h4><p><b>' + esc(s.email) + '</b> adresiyle daha önce üye olmuşsunuz.</p><div class="sec">'
+            + '<button type="button" data-git="/uye-girisi">🔑 Giriş yap</button><button type="button" data-git="/sifremi-unuttum">🔁 Şifremi unuttum</button></div></div>';
+      }
+      return "";
+    }
+    window.__kdKart = function (kap) {
+      var s = sh(); if (!s || !s.adim || s.adim === "bitti") return;
+      var d = document.createElement("div"); d.innerHTML = kartHtml(s);
+      var k = d.firstChild; if (!k) return;
+      kap.appendChild(k);
+      [].forEach.call(k.querySelectorAll('input[data-p]'), function (i) { i.value = sifre[i.dataset.p] || ""; });
+      if (s.adim === "aktif" && !s.girisDenendi) { s.girisDenendi = 1; kaydet(); setTimeout(girisYap, 900); }
+    };
+    function uyari(t) { var u = ms.querySelector(".kds .uy"); if (u) { u.textContent = t; u.scrollIntoView({ block: "nearest" }); } }
+    function kilitle(b) { mesgul = b; var a = ms.querySelector(".kds .ana"); if (a) { a.disabled = b; if (b) a.dataset.y = a.textContent, a.textContent = "Lütfen bekleyin…"; else if (a.dataset.y) a.textContent = a.dataset.y; } }
+
+    function basla(tur) {
+      if (tur === "hekim") { yerel("user", "Diş hekimiyim"); yerel("assistant", "Harika! Önce mesleğinizi doğrulayalım, ardından üyeliğinizi hemen açalım."); adim("uts", { tur: "uts" }); }
+      else if (tur === "ogrenci") { yerel("user", "Diş hekimliği öğrencisiyim"); yerel("assistant", "Hoş geldiniz! Öğrenci belgenizle üyeliğinizi açabiliriz."); adim("belge", { tur: "ogrenci" }); }
+      else if (tur === "giris") { yerel("user", "Zaten üyeyim"); yerel("assistant", "[Üye girişi](/uye-girisi) sayfasından e-posta ve şifrenizle giriş yapabilirsiniz. Şifrenizi hatırlamıyorsanız [Şifremi unuttum](/sifremi-unuttum) sayfasından yenileyin."); adim("bitti"); }
+      else { yerel("user", "Bir sorum var"); yerel("assistant", "Tabii, sorunuzu aşağıya yazın. Üye olmaya hazır olduğunuzda yeniden başlatmak için yukarıdaki ↺ düğmesine basabilirsiniz."); adim("bitti"); setTimeout(function () { ta.focus(); }, 50); }
+    }
+
+    function utsDogrula() {
+      var e = (taslak.email || "").trim().toLowerCase(), no = (taslak.no || "").replace(/\D/g, "");
+      if (!EPOSTA.test(e)) return uyari("Geçerli bir e-posta adresi yazın.");
+      if (no.length !== 10 && no.length !== 11) return uyari("11 haneli TC kimlik no ya da 10 haneli vergi no yazın.");
+      kilitle(true);
+      post(DOGRULA, { islem: "uts", email: e, no: no }).then(function (j) {
+        kilitle(false);
+        if (j.ok && j.kod) {
+          taslak.no = "";
+          yerel("assistant", "✓ ÜTS kaydınız doğrulandı" + (j.kurum ? " (" + j.kurum + ")" : "") + ". Son adım: üyelik bilgileriniz.");
+          adim("bilgi", { email: e, kod: j.kod, dogrulandi: true });
+        } else if (j.sonuc) {
+          yerel("assistant", hata(j) + "\n\nİsterseniz diploma ya da mezun belgenizle devam edebilirsiniz; aşağıdaki bağlantıyı kullanın.");
+          kaydet(); ciz();
+        } else uyari(hata(j));
+      }).catch(function () { kilitle(false); uyari("Bağlantı kurulamadı. Biraz sonra tekrar deneyin."); });
+    }
+
+    function belgeGonder() {
+      var s = sh(), e = (taslak.email || "").trim().toLowerCase(), a = (taslak.adsoyad || "").trim();
+      if (a.length < 4) return uyari("Adınızı ve soyadınızı belgedeki gibi yazın.");
+      if (!EPOSTA.test(e)) return uyari("Geçerli bir e-posta adresi yazın.");
+      if (!dosyaSec) return uyari("Belgenizi seçin.");
+      if (dosyaSec.size > 5 * 1024 * 1024) return uyari("Belge en fazla 5 MB olabilir.");
+      var tur = s.tur === "ogrenci" ? "ogrenci" : "hekim_belge", f = dosyaSec;
+      var tip = f.type || (/\.pdf$/i.test(f.name) ? "application/pdf" : "image/jpeg");
+      kilitle(true);
+      var r = new FileReader();
+      r.onload = function () {
+        post(DOGRULA, { islem: tur, email: e, ad: a, dosya: r.result, tip: tip }).then(function (j) {
+          kilitle(false);
+          if (!j.ok || !j.kod) return uyari(hata(j));
+          dosyaSec = null;
+          var p = a.split(/\s+/); if (!taslak.ad) taslak.ad = p.slice(0, -1).join(" ") || p[0]; if (!taslak.soyad && p.length > 1) taslak.soyad = p[p.length - 1];
+          yerel("user", "📎 " + f.name);
+          yerel("assistant", j.dogrulandi ? "✓ Belgeniz kontrol edildi ve uygun bulundu. Son adım: üyelik bilgileriniz."
+            : "Belgeniz alındı; ekibimiz kısa süre içinde kontrol edecek. Bu arada üyelik bilgilerinizi tamamlayın, kontrol bitince üyeliğiniz açılır.");
+          adim("bilgi", { email: e, kod: j.kod, dogrulandi: !!j.dogrulandi });
+        }).catch(function () { kilitle(false); uyari("Bağlantı kurulamadı. Biraz sonra tekrar deneyin."); });
+      };
+      r.onerror = function () { kilitle(false); uyari("Dosya okunamadı, başka bir dosya deneyin."); };
+      r.readAsDataURL(f);
+    }
+
+    function kayitOl() {
+      var s = sh();
+      if ((taslak.ad || "").trim().length < 2 || (taslak.soyad || "").trim().length < 2) return uyari("Adınızı ve soyadınızı yazın.");
+      if (!/^0?5\d{9}$/.test((taslak.cep || "").replace(/\D/g, "").replace(/^90/, ""))) return uyari("Cep telefonunuzu 05xx xxx xx xx şeklinde yazın.");
+      if (sifre.a.length < 6) return uyari("Şifreniz en az 6 karakter olmalı.");
+      if (sifre.a !== sifre.b) return uyari("İki şifre aynı değil.");
+      if (!taslak.sozlesme) return uyari("Devam etmek için üyelik sözleşmesini ve aydınlatma metnini onaylayın.");
+      kilitle(true);
+      post(KAYIT, { kod: s.kod, email: s.email, ad: taslak.ad, soyad: taslak.soyad, cep: taslak.cep, sifre: sifre.a, sozlesme: true, ileti: !!taslak.ileti })
+        .then(function (j) {
+          kilitle(false);
+          if (j.durum === "aktif") { yerel("assistant", "🎉 Hoş geldiniz " + taslak.ad + " Hocam! Üyeliğiniz açıldı, sizi giriş yapıyorum."); adim("aktif"); }
+          else if (j.durum === "onay_bekliyor") { sifre = { a: "", b: "" }; yerel("assistant", "Teşekkürler! Başvurunuz alındı."); adim("bekliyor"); }
+          else if (j.durum === "zaten_uye") { sifre = { a: "", b: "" }; adim("zaten"); }
+          else uyari(hata(j));
+        }).catch(function () { kilitle(false); uyari("Bağlantı kurulamadı. Biraz sonra tekrar deneyin."); });
+    }
+
+    // Sitenin kendi giriş formuna gönderir (aynı alan adı): oturum açılır, sayfa yenilenir.
+    function girisYap() {
+      var s = sh(); if (!s) return;
+      if (!sifre.a) { location.href = "/uye-girisi"; return; }
+      var f = document.createElement("form"); f.method = "POST"; f.action = "/uye-girisi"; f.style.display = "none";
+      [["email", s.email], ["pass", sifre.a], ["remember", "1"]].forEach(function (x) { var i = document.createElement("input"); i.type = "hidden"; i.name = x[0]; i.value = x[1]; f.appendChild(i); });
+      document.body.appendChild(f); sifre = { a: "", b: "" };
+      durum.sihir = { adim: "bitti" }; durum.acik = false; kaydet();
+      f.submit();
+    }
+
+    // Sözleşme metinleri: Üye Ol sayfasındaki metinler sohbet içinde gösterilir
+    var metinler = null;
+    function metinGoster(id) {
+      var m = document.createElement("div"); m.className = "kdm";
+      m.innerHTML = '<div><div class="i">Yükleniyor…</div><button type="button" class="k">Kapat</button></div>';
+      pn.appendChild(m);
+      m.querySelector(".k").addEventListener("click", function () { m.remove(); });
+      (metinler ? Promise.resolve(metinler) : fetch("/uye-ol", { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (h) { metinler = new DOMParser().parseFromString(h, "text/html"); return metinler; }))
+        .then(function (d) { var x = d.getElementById(id); m.querySelector(".i").innerHTML = x ? x.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, "") : "Metin yüklenemedi. <a href=\"/uye-ol\">Üye Ol</a> sayfasından okuyabilirsiniz."; })
+        .catch(function () { m.querySelector(".i").textContent = "Metin yüklenemedi."; });
+    }
+
+    var gizliDosya = document.createElement("input"); gizliDosya.type = "file"; gizliDosya.accept = "application/pdf,image/*"; gizliDosya.hidden = true; pn.appendChild(gizliDosya);
+    gizliDosya.addEventListener("change", function () { var f = gizliDosya.files && gizliDosya.files[0]; gizliDosya.value = ""; if (f) { dosyaSec = f; var sp = ms.querySelector(".kds .dosya span"); if (sp) sp.textContent = f.name.slice(0, 50); } });
+
+    ms.addEventListener("input", function (e) {
+      var t = e.target; if (!t.closest || !t.closest(".kds")) return;
+      if (t.dataset.k) taslak[t.dataset.k] = t.value;
+      if (t.dataset.p) sifre[t.dataset.p] = t.value;
     });
+    ms.addEventListener("change", function (e) { var t = e.target; if (t.dataset && t.dataset.c) taslak[t.dataset.c] = t.checked; });
+    ms.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest(".kds [data-s],.kds [data-e],.kds [data-git],.kds [data-m]"); if (!t || mesgul) return;
+      if (t.dataset.m) { e.preventDefault(); metinGoster(t.dataset.m); return; }
+      if (t.dataset.git) { location.href = t.dataset.git; return; }
+      if (t.dataset.s) return basla(t.dataset.s);
+      var ey = t.dataset.e;
+      if (ey === "uts") utsDogrula();
+      else if (ey === "belgeye") { yerel("user", "ÜTS numaramı bilmiyorum"); yerel("assistant", "Sorun değil, diploma, YÖK mezun belgesi ya da oda belgenizle devam edelim."); adim("belge", { tur: "hekim_belge" }); }
+      else if (ey === "utsye") adim("uts", { tur: "uts" });
+      else if (ey === "dosya") gizliDosya.click();
+      else if (ey === "belge") belgeGonder();
+      else if (ey === "kayit") kayitOl();
+      else if (ey === "giris") girisYap();
+    });
+    // Enter ile ana düğme
+    ms.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.closest && e.target.closest(".kds") && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); var a = ms.querySelector(".kds .ana"); if (a && !a.disabled) a.click(); } });
+
+    // Ataç: sihirbazın belge adımına götürür
+    var ekBtn = pn.querySelector(".kda-ek");
+    if (ekBtn) ekBtn.addEventListener("click", function () {
+      if (bekliyor || mesgul) return;
+      var s = sh();
+      if (!s || ["secim", "bitti", "uts"].indexOf(s.adim) >= 0 || !s.adim) adim("belge", { tur: s && s.tur === "ogrenci" ? "ogrenci" : "hekim_belge" });
+      if (sh().adim === "belge") gizliDosya.click();
+    });
+
+    function sihirbaziBaslat() {
+      var s = sh();
+      if (!s || !s.adim || s.adim === "bitti") { durum.sihir = { adim: "secim" }; kaydet(); }
+      ac();
+    }
+    window.kdUyelikBaslat = sihirbaziBaslat;
+    // ↺ yeni sohbet: sihirbaz baştan
+    pn.querySelector(".kda-yeni").addEventListener("click", function () { if (bekliyor || mesgul) return; taslak = {}; sifre = { a: "", b: "" }; dosyaSec = null; durum.sihir = { adim: "secim" }; kaydet(); ciz(); });
+    // Kapıdaki "Üye Ol" düğmeleri sihirbazı açar (bağlantı yedek olarak kalır)
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href="/uye-ol"],a[href$="kristaldisdeposu.com/uye-ol"]');
+      if (!a || pn.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); sihirbaziBaslat();
+    }, true);
+    // İlk ziyarette kendiliğinden açıl (kapatırsa bir daha kendiliğinden açılmaz)
+    var ILK = "kd-kapi-ilk-v1";
+    try {
+      if (!localStorage.getItem(ILK)) { localStorage.setItem(ILK, String(Date.now())); setTimeout(sihirbaziBaslat, 1200); }
+      else if (durum.acik && !sh()) { durum.sihir = { adim: "secim" }; kaydet(); ciz(); }
+    } catch (e) { }
   })();
 
   // Giriş yapan hekimi karşıla: oturumda bir kez, sağ altta asistan açılır (dar ekranda konuşma balonu).
