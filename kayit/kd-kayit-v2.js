@@ -358,7 +358,7 @@
         istek({ islem: "uts", email: bb.email, no: no }, b).then(function (j) {
           if (j && j.ok && j.kod) {
             ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div>');
-            ki.querySelectorAll("input,button").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
+            ki.querySelectorAll("input,button:not(.asis)").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
             formuAc(bb, j.kod, "ÜTS doğrulandı", "hekim");
           } else if (j && j.sonuc) { t.belge = true; ciz('<div class="m bilgi">Kaydınız doğrulanamadı. Belge ile devam edelim.</div>'); }
           else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Doğrulanamadı.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
@@ -376,7 +376,7 @@
             if (j && j.ok && j.kod) {
               ciz(j.dogrulandi ? '<div class="m ok"><span class="tik">✓</span>Belgeniz kontrol edildi, kaydınız doğrulandı</div>'
                 : '<div class="m bilgi">Belgeniz alındı. Formu tamamlayın; belgeniz ekibimizce kontrol edildikten sonra üyeliğiniz açılır.</div>');
-              ki.querySelectorAll("input,button").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
+              ki.querySelectorAll("input,button:not(.asis)").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
               formuAc(bb, j.kod, "belge yüklendi", tur);
             } else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Belge gönderilemedi.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
           });
