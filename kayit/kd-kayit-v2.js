@@ -306,7 +306,7 @@
               + '<button type="button" class="ana" data-e="gonder">' + (og ? "Belgemi Gönder →" : "Belgemle Doğrula →") + '</button>'
               + (og ? "" : '<button type="button" class="alt" data-e="numara">← TC / vergi numarasıyla doğrula</button>'))
         + (msjHtml || "")
-        + '<button type="button" class="asis" data-e="asistan">💬 Sorunuz mu var? <u>Asistana sorun</u></button>'
+        + '<button type="button" class="asis" data-e="asistan">💬 <u>Asistanla üye ol</u></button>'
         + '<div class="ipucu">🔒 Bilgileriniz yalnızca mesleki doğrulama ve mevzuat gereği ÜTS bildirimleri için kullanılır. <a href="/sayfa/kisisel-veriler-politikasi" target="_blank">Kişisel Verilerin Korunması</a></div>';
     }
     var gizliDosya = document.createElement("input"); gizliDosya.type = "file"; gizliDosya.accept = "application/pdf,image/*"; gizliDosya.hidden = true; p.appendChild(gizliDosya);
@@ -350,7 +350,7 @@
       if (ey === "belge") { t.belge = true; ciz(); return; }
       if (ey === "numara") { t.belge = false; t.dosya = null; ciz(); return; }
       if (ey === "dosya") { gizliDosya.click(); return; }
-      if (ey === "asistan") { if (window.kdAsistanAc) window.kdAsistanAc(); else location.href = "https://wa.me/905340867700"; return; }
+      if (ey === "asistan") { if (window.kdUyelikBaslat) window.kdUyelikBaslat(true); else if (window.kdAsistanAc) window.kdAsistanAc(); else location.href = "https://wa.me/905340867700"; return; }
       var bb = temel(); if (!bb) return;
       if (ey === "uts") {
         var no = (degerler.no || "").replace(/\D/g, "");
