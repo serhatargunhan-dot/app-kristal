@@ -253,7 +253,7 @@
             + '<label class="onay"><input type="checkbox" data-c="ileti"' + (taslak.ileti ? " checked" : "") + '><span>Kampanya ve yeniliklerden e-posta / SMS ile haberdar olmak istiyorum (isteğe bağlı).</span></label>'
             + '<div class="uy"></div><button type="button" class="ana" data-e="kayit">Üyeliğimi oluştur</button></div>';
         case "aktif":
-          return '<div class="kds"><h4>✓ Üyeliğiniz açıldı</h4><p>Giriş yapılıyor…</p><button type="button" class="ana" data-e="giris">Giriş yap</button></div>';
+          return '<div class="kds"><h4>✓ Üyeliğiniz açıldı</h4><p>Giriş yapılıyor, anasayfaya geçiyorsunuz…</p><button type="button" class="ana" data-e="giris">Anasayfaya geç</button></div>';
         case "bekliyor":
           return '<div class="kds"><h4>Başvurunuz alındı</h4><p>Belgeniz ekibimizce kontrol edildikten sonra üyeliğiniz açılacak. Ardından <b>' + esc(s.email) + '</b> ve belirlediğiniz şifreyle giriş yapabilirsiniz.</p><p>Acil bir siparişiniz varsa <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp\'tan yazın</a>.</p></div>';
         case "zaten":
@@ -268,7 +268,7 @@
       var k = d.firstChild; if (!k) return;
       kap.appendChild(k);
       [].forEach.call(k.querySelectorAll('input[data-p]'), function (i) { i.value = sifre[i.dataset.p] || ""; });
-      if (s.adim === "aktif" && !s.girisDenendi) { s.girisDenendi = 1; kaydet(); setTimeout(girisYap, 900); }
+      if (s.adim === "aktif" && !s.girisDenendi) { s.girisDenendi = 1; kaydet(); setTimeout(girisYap, 1800); }
     };
     function uyari(t) { var u = ms.querySelector(".kds .uy"); if (u) { u.textContent = t; u.scrollIntoView({ block: "nearest" }); } }
     function kilitle(b) { mesgul = b; var a = ms.querySelector(".kds .ana"); if (a) { a.disabled = b; if (b) a.dataset.y = a.textContent, a.textContent = "Lütfen bekleyin…"; else if (a.dataset.y) a.textContent = a.dataset.y; } }
@@ -342,7 +342,7 @@
       post(KAYIT, { kod: s.kod, email: s.email, ad: taslak.ad, soyad: taslak.soyad, cep: taslak.cep, sifre: sifre.a, sozlesme: true, ileti: !!taslak.ileti, no: taslak.utsNo || "", kurumsal: kurumsal })
         .then(function (j) {
           kilitle(false);
-          if (j.durum === "aktif") { yerel("assistant", "🎉 Hoş geldiniz " + taslak.ad + " Hocam! Üyeliğiniz açıldı, sizi giriş yapıyorum."); adim("aktif"); }
+          if (j.durum === "aktif") { yerel("assistant", "🎉 Hoş geldiniz " + taslak.ad + " Hocam! Üyeliğiniz açıldı, sizi anasayfaya alıyorum."); adim("aktif"); }
           else if (j.durum === "onay_bekliyor") { sifre = { a: "", b: "" }; yerel("assistant", "Teşekkürler! Başvurunuz alındı."); adim("bekliyor"); }
           else if (j.durum === "zaten_uye") { sifre = { a: "", b: "" }; adim("zaten"); }
           else uyari(hata(j));
@@ -352,8 +352,8 @@
     // Sitenin kendi giriş formuna gönderir (aynı alan adı): oturum açılır, sayfa yenilenir.
     function girisYap() {
       var s = sh(); if (!s) return;
-      if (!sifre.a) { location.href = "/uye-girisi"; return; }
-      var f = document.createElement("form"); f.method = "POST"; f.action = "/uye-girisi"; f.style.display = "none";
+      if (!sifre.a) { location.href = "/uye-girisi?rUrl=anasayfa"; return; }
+      var f = document.createElement("form"); f.method = "POST"; f.action = "/uye-girisi?rUrl=anasayfa"; // giriş sonrası anasayfa f.style.display = "none";
       [["email", s.email], ["pass", sifre.a], ["remember", "1"]].forEach(function (x) { var i = document.createElement("input"); i.type = "hidden"; i.name = x[0]; i.value = x[1]; f.appendChild(i); });
       document.body.appendChild(f); sifre = { a: "", b: "" };
       durum.sihir = { adim: "bitti" }; durum.acik = false; kaydet();
