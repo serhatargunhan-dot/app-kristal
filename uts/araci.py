@@ -38,14 +38,23 @@ class H(BaseHTTPRequestHandler):
         try:
             n = min(int(self.headers.get("Content-Length", "0")), 2048)
             g = json.loads(self.rfile.read(n) or b"{}")
-            no = re.sub(r"\D", "", str(g.get("no", "")))
             ts = int(g.get("ts", 0))
             imza = str(g.get("imza", ""))
+            kriter = str(g.get("kriter", "VRG"))
+            if "no" in g:  # eski biçim: {no}
+                kriter, deger = "VRG", re.sub(r"\D", "", str(g.get("no", "")))
+                imzalanan = f"{ts}:{deger}"
+            else:
+                deger = str(g.get("deger", "")).strip()
+                imzalanan = f"{ts}:{kriter}:{deger}"
         except Exception:
             return self.cevap(400, {"hata": "istek"})
-        if not re.fullmatch(r"\d{10,11}", no) or abs(time.time() - ts) > 120:
+        gecerli = (kriter == "VRG" and re.fullmatch(r"\d{10,11}", deger)) or \
+                  (kriter == "KRN" and re.fullmatch(r"\d{1,20}", deger)) or \
+                  (kriter == "UNV" and 3 <= len(deger) <= 120)
+        if not gecerli or abs(time.time() - ts) > 120:
             return self.cevap(400, {"hata": "istek"})
-        beklenen = hmac.new(AYAR["anahtar"].encode(), f"{ts}:{no}".encode(), hashlib.sha256).hexdigest()
+        beklenen = hmac.new(AYAR["anahtar"].encode(), imzalanan.encode(), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(beklenen, imza):
             return self.cevap(403, {"hata": "imza"})
         dk = int(time.time() // 60)
@@ -55,7 +64,7 @@ class H(BaseHTTPRequestHandler):
         if SON[dk] > 60:
             return self.cevap(429, {"hata": "cok"})
         istek = urllib.request.Request(
-            UTS, data=json.dumps({"VRG": no}).encode(), method="POST",
+            UTS, data=json.dumps({kriter: int(deger) if kriter == "KRN" else deger}).encode(), method="POST",
             headers={"utsToken": AYAR["uts_token"], "Content-Type": "application/json", "Accept": "application/json"})
         try:
             with urllib.request.urlopen(istek, timeout=20) as r:
