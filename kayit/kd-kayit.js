@@ -9,6 +9,38 @@
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFlbWtuaWZsYWRwenV1ZXl6dGF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyNTk1ODQsImV4cCI6MjEwODgzNTU4NH0.61aWkcU3uTl7E5l_zVH4nvyeJVdErRysHQ_mNtuQc4M";
   var WA = "https://wa.me/905340867700";
 
+  // Anlık onay: doğrulanmış hekim "Kaydet"e bastıktan sonra (hangi sayfaya yönlenirse yönlensin) üyeliği hemen aktif ettir
+  function onayKontrol() {
+    var d; try { d = JSON.parse(localStorage.getItem("kd-onay-bekle") || "null"); } catch (e) { d = null; }
+    if (!d || !d.email || !d.kod) return;
+    if (Date.now() - d.t > 2 * 3600 * 1000) { try { localStorage.removeItem("kd-onay-bekle"); } catch (e) {} return; }
+    if (document.getElementById("signup-form") && !d.gonderildi) return; // form henüz gönderilmedi
+    var n = 0;
+    function serit(html, renk) {
+      var el = document.createElement("div");
+      el.setAttribute("role", "status");
+      el.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:14px 20px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);font:600 15px/1.45 Arial,sans-serif;color:#fff;background:" + renk;
+      el.innerHTML = html; document.body.appendChild(el);
+      setTimeout(function () { el.remove(); }, 20000);
+    }
+    (function sor() {
+      n++;
+      fetch(FN.replace("uye-dogrula", "uye-onay-hemen"), { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify({ email: d.email, kod: d.kod }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          if (j && j.durum === "onaylandi") {
+            try { localStorage.removeItem("kd-onay-bekle"); } catch (e) {}
+            serit('✓ Üyeliğiniz onaylandı! <a href="/uye-girisi" style="color:#fff;text-decoration:underline;margin-left:6px">Giriş yapın</a> ve alışverişe başlayın.', "#2f7a3e");
+          } else if (j && j.durum === "kontrolde") {
+            try { localStorage.removeItem("kd-onay-bekle"); } catch (e) {}
+            serit("Başvurunuz alındı. Belgeniz ekibimizce kontrol edildikten sonra üyeliğiniz açılacak.", "#8a6a22");
+          } else if (n < 4) setTimeout(sor, 8000);
+        })
+        .catch(function () { if (n < 4) setTimeout(sor, 8000); });
+    })();
+  }
+  onayKontrol();
+
   function bas() {
     var fm = document.getElementById("signup-form");
     var sel = fm && fm.querySelector('[name="custom_form_field_6"]');
@@ -144,7 +176,11 @@
     fm.addEventListener("click", function (e) {
       var b = e.target.closest("button, input[type=submit]");
       if (!b || kutu.contains(b) || !(/kaydet|üye ol|kayıt ol|kaydol/i.test(b.textContent || b.value || "") || b.type === "submit")) return;
-      if (durum.tamam && durum.email === em.value.trim().toLowerCase()) return;
+      if (durum.tamam && durum.email === em.value.trim().toLowerCase()) {
+        try { localStorage.setItem("kd-onay-bekle", JSON.stringify({ email: durum.email, kod: durum.kod, t: Date.now(), gonderildi: 1 })); } catch (er) {}
+        setTimeout(onayKontrol, 4000); // form sayfada kalırsa (ajax ile gönderilirse) burada başlat
+        return;
+      }
       e.preventDefault(); e.stopImmediatePropagation();
       var u = fm.querySelector(".kdk-uyari"); if (!u) { u = document.createElement("div"); u.className = "kdk-uyari"; b.parentNode.insertBefore(u, b); }
       var t = (sel.options[sel.selectedIndex] || {}).text || "";
