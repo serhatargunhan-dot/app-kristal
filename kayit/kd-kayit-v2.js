@@ -249,6 +249,7 @@
       + "#kdu .dosya{display:flex;align-items:center;gap:8px;border:1.5px dashed #d4c29a;border-radius:10px;padding:11px 12px;cursor:pointer;color:#6b5a33;background:#fffdf8;font-size:14px}"
       + "#kdu .ana{width:100%;height:48px;margin-top:16px;border:0;border-radius:11px;background:linear-gradient(135deg,#c9a24a,#9c7424);color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(156,116,36,.28)}.kdu-x{}"
       + "#kdu .ana:disabled{opacity:.6;cursor:wait}#kdu .alt{display:block;margin-top:10px;background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:800;color:#8a6a22;text-decoration:underline;cursor:pointer;text-align:left}"
+      + "#kdu .asis{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;padding:10px;border:1px solid #e7d6ae;border-radius:10px;background:#fffaf0;font:inherit;font-size:14px;font-weight:700;color:#6b5a33;cursor:pointer}#kdu .asis:hover{background:#fff3d9}#kdu .asis u{color:#8a6a22}"
       + "#kdu .ipucu{font-size:12.5px;color:#8a8278;margin-top:10px;line-height:1.5}#kdu .ipucu a{color:#8a6a22;font-weight:700}"
       + "#kdu .m{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:14px;line-height:1.45}#kdu .m.no{background:#fdecec;color:#8a1c1c}#kdu .m.bilgi{background:#f4efe4;color:#5b554c}"
       + "#kdu .m.ok{background:#e9f7ee;border:1px solid #b9e2c6;color:#17632f;font-weight:800;display:flex;gap:10px;align-items:center}#kdu .tik{flex:none;width:24px;height:24px;border-radius:50%;background:#1f9d4c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}"
@@ -305,6 +306,7 @@
               + '<button type="button" class="ana" data-e="gonder">' + (og ? "Belgemi Gönder →" : "Belgemle Doğrula →") + '</button>'
               + (og ? "" : '<button type="button" class="alt" data-e="numara">← TC / vergi numarasıyla doğrula</button>'))
         + (msjHtml || "")
+        + '<button type="button" class="asis" data-e="asistan">💬 Sorunuz mu var? <u>Asistana sorun</u></button>'
         + '<div class="ipucu">🔒 Bilgileriniz yalnızca mesleki doğrulama ve mevzuat gereği ÜTS bildirimleri için kullanılır. <a href="/sayfa/kisisel-veriler-politikasi" target="_blank">Kişisel Verilerin Korunması</a></div>';
     }
     var gizliDosya = document.createElement("input"); gizliDosya.type = "file"; gizliDosya.accept = "application/pdf,image/*"; gizliDosya.hidden = true; p.appendChild(gizliDosya);
@@ -348,6 +350,7 @@
       if (ey === "belge") { t.belge = true; ciz(); return; }
       if (ey === "numara") { t.belge = false; t.dosya = null; ciz(); return; }
       if (ey === "dosya") { gizliDosya.click(); return; }
+      if (ey === "asistan") { if (window.kdAsistanAc) window.kdAsistanAc(); else location.href = "https://wa.me/905340867700"; return; }
       var bb = temel(); if (!bb) return;
       if (ey === "uts") {
         var no = (degerler.no || "").replace(/\D/g, "");
