@@ -128,7 +128,7 @@
     durum.mesajlar.push({ role: "user", content: metin.slice(0, 1500) });
     bekliyor = true; kaydet(); ciz();
     var gecmis = durum.mesajlar.filter(function (m) { return !m.hata && !m.yerel; }).slice(-16).map(function (m) { return { role: m.role, content: m.content }; });
-    fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(KAPI ? { messages: gecmis, sohbet: sohbetId(), mod: "kapi" } : { messages: gecmis, sohbet: sohbetId() }) })
+    fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(KAPI ? { messages: gecmis, sohbet: sohbetId(), mod: "kapi", sayfa: location.pathname } : { messages: gecmis, sohbet: sohbetId() }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         if (!x.ok || !x.j.cevap) throw new Error((x.j && x.j.error) || "Yanıt alınamadı.");
