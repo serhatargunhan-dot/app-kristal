@@ -1,4 +1,4 @@
-/* kd-site.js — kristaldisdeposu.com: üyelik doğrulama (kd-kayit) + asistan (kd-asistan). Kaynak: kristal-app/site. */
+/* kd-site.js — kd-kayit.js + kd-asistan.js (kristal-app/site'tan derlenir) */
 /* KD-KAYIT: /uye-ol sayfasında mesleki doğrulama adımı.
    Meslek "Diş Hekimiyim" -> TC kimlik no (muayenehane) ya da klinik vergi no ÜTS'den doğrulanır.
    ya da diploma / mezun belgesi yüklenir. Meslek "Öğrencisiyim" -> öğrenci belgesi yüklenir. Belgeleri yapay zeka okur.
@@ -258,6 +258,11 @@
       + "@keyframes kduIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}"
       + "@keyframes kduSalla{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}"
       + "@media (prefers-reduced-motion:reduce){#kdu .m.red{animation:none}}"
+      + "#kdu .kur{border:1.5px solid #9fd8b4;background:#ecfaf2;border-radius:14px;padding:13px 14px;margin-top:12px;display:flex;gap:11px;align-items:flex-start}#kdu .kur .tik{margin-top:1px}"
+      + "#kdu .kur b{display:block;font-size:14.5px;line-height:1.35;color:#14532d}#kdu .kur small{display:block;color:#1f7a45;font-weight:700;margin-top:3px;font-size:12.5px}"
+      + "#kdu .kur .rz{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#kdu .kur .rz span{border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}#kdu .kur .rz .u{border:1.5px solid #1f9d4c;color:#17632f;background:#fff}#kdu .kur .rz .t{background:#ece7ff;color:#5b3fc4}"
+      + "#kdu .kur .dg{margin-left:auto;background:none;border:0;font:inherit;font-size:12.5px;font-weight:800;color:#17632f;text-decoration:underline;cursor:pointer;white-space:nowrap}"
+      + "#kdu .ks{margin-top:12px}#kdu .ks p{font-weight:800;margin:0 0 8px;font-size:14px}#kdu .ks button{display:block;width:100%;text-align:left;border:1px solid #e3dccf;background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:8px;font:inherit;cursor:pointer}#kdu .ks button:hover{border-color:#1f9d4c;background:#f6fdf9}#kdu .ks b{display:block;font-size:14px}#kdu .ks small{color:#7a7166;font-size:12px}"
       + "#kdu .m.ok{background:#e9f7ee;border:1px solid #b9e2c6;color:#17632f;font-weight:800;display:flex;gap:10px;align-items:center}#kdu .tik{flex:none;width:24px;height:24px;border-radius:50%;background:#1f9d4c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}"
       + "#kdu,#kdm,#kdu-bekle{flex:0 0 100%;max-width:100%;width:100%}"
       + "#kdu-bekle{background:#fff;border:1px dashed #e3d3a8;border-radius:14px;padding:16px 18px;color:var(--g);font-size:14px;text-align:center;margin:0 0 20px}"
@@ -355,6 +360,8 @@
       var ey = b.dataset.e;
       if (ey === "belge") { t.belge = true; ciz(); return; }
       if (ey === "numara") { t.belge = false; t.dosya = null; ciz(); return; }
+      if (b.dataset.krn && t.kurumSec) { t.kurumSec(b.dataset.krn); return; }
+      if (ey === "kdeg" && t.kurumDegistir) { t.kurumDegistir(); return; }
       if (ey === "dosya") { gizliDosya.click(); return; }
       if (ey === "asistan") { if (window.kdUyelikBaslat) window.kdUyelikBaslat(true); else if (window.kdAsistanAc) window.kdAsistanAc(); else location.href = "https://wa.me/905340867700"; return; }
       var bb = temel(); if (!bb) return;
@@ -363,9 +370,29 @@
         if (no.length !== 10 && no.length !== 11) { uyar("no", "11 haneli TC kimlik no ya da 10 haneli vergi no yazın."); return; }
         istek({ islem: "uts", email: bb.email, no: no }, b).then(function (j) {
           if (j && j.ok && j.kod) {
-            ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div>');
-            ki.querySelectorAll("input,button:not(.asis)").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
-            formuAc(bb, j.kod, "ÜTS doğrulandı", "hekim");
+            var ks = (j.kurumlar && j.kurumlar.length) ? j.kurumlar : (j.kurum ? [{ krn: j.krn || "", ad: j.kurum }] : []);
+            var rozet = j.tipi === "vkn" ? "Kurumsal" : "Muayenehane";
+            var kurumKart = function (k, degistir) {
+              return '<div class="kur"><span class="tik">✓</span><div><b>' + x.esc(k.ad) + '</b>' + (k.krn ? '<small>ÜTS No: ' + x.esc(k.krn) + '</small>' : '')
+                + '<div class="rz"><span class="u">ÜTS Doğrulandı 🔒</span><span class="t">' + rozet + '</span></div></div>' + (degistir ? '<button type="button" class="dg" data-e="kdeg">değiştir</button>' : '') + '</div>';
+            };
+            var kilit = function () { ki.querySelectorAll("input,button:not(.asis):not(.dg):not([data-krn])").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.classList.contains("ana")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none"; };
+            var bitir = function (k) {
+              ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div>' + (k ? kurumKart(k, ks.length > 1) : "")); kilit();
+              if (!t.formAcik) { t.formAcik = true; formuAc(bb, j.kod, "ÜTS doğrulandı" + (k ? " – " + k.ad + (k.krn ? " (ÜTS No " + k.krn + ")" : "") : ""), "hekim"); }
+              else { var dp = fm.querySelector('[name="custom_form_field_7"]'); if (dp && k) dp.value = j.kod + " ÜTS doğrulandı – " + k.ad + (k.krn ? " (ÜTS No " + k.krn + ")" : ""); }
+            };
+            var secim = function () {
+              ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div><div class="ks"><p>Bu numaraya bağlı birden fazla ÜTS kaydı bulundu — kurumunuzu seçin</p>'
+                + ks.map(function (k) { return '<button type="button" data-krn="' + x.esc(k.krn) + '"><b>' + x.esc(k.ad) + '</b><small>ÜTS No: ' + x.esc(k.krn) + '</small></button>'; }).join("") + '</div>'); kilit();
+            };
+            t.kurumSec = function (krn) {
+              var k = ks.filter(function (z) { return z.krn === krn; })[0]; if (!k) return;
+              fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify({ islem: "kurum_onay", email: bb.email, kod: j.kod, krn: krn }) }).catch(function () {});
+              bitir(k);
+            };
+            t.kurumDegistir = secim;
+            if (ks.length > 1) secim(); else bitir(ks[0] || null);
           } else if (j && j.sonuc) { t.belge = true; ciz('<div class="m red" role="alert"><span class="ik">!</span>Kaydınız doğrulanamadı. Belge ile devam edelim.</div>'); }
           else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Doğrulanamadı.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
         });
@@ -635,6 +662,8 @@
       + ".kds .onay a{color:#8a6a22;font-weight:700;text-decoration:underline;cursor:pointer}"
       + ".kds .uy{color:#a3261b;font-size:12.5px;margin-top:6px;min-height:0}.kds .dosya{display:flex;align-items:center;gap:8px;border:1.5px dashed #d4c29a;border-radius:10px;padding:10px;cursor:pointer;color:#6b5a33;background:#fff}"
       + ".kds .ipucu{font-size:12px;color:#8a8278;margin-top:4px}.kds .kdk{border-left:3px solid #e3d3a8;padding:0 0 2px 10px;margin:4px 0 2px}"
+      + ".kds .kkur{display:flex;gap:9px;align-items:flex-start;border:1.5px solid #9fd8b4;background:#ecfaf2;border-radius:12px;padding:10px 11px;margin-bottom:12px}.kds .kkur>span{flex:none;width:22px;height:22px;border-radius:50%;background:#1f9d4c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}"
+      + ".kds .kkur b{display:block;font-size:13.5px;line-height:1.35;color:#14532d}.kds .kkur small{display:block;color:#1f7a45;font-weight:700;font-size:12px;margin:2px 0 6px}.kds .kkur em{display:inline-block;font-style:normal;border:1.5px solid #1f9d4c;color:#17632f;background:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-right:5px}.kds .kkur em.t{border:0;background:#ece7ff;color:#5b3fc4}"
       + ".kdm{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;z-index:5}.kdm>div{margin:auto;background:#fff;border-radius:14px;width:92%;max-height:86%;display:flex;flex-direction:column}"
       + ".kdm .i{overflow:auto;padding:14px 16px;font-size:13px;line-height:1.5}.kdm .k{border:0;border-top:1px solid #eee;background:#faf7f1;height:44px;font:inherit;font-weight:800;color:#8a6a22;cursor:pointer;border-radius:0 0 14px 14px}";
     var st2 = document.createElement("style"); st2.textContent = css2; document.head.appendChild(st2);
@@ -668,8 +697,11 @@
             + '<label>Belge</label><div class="dosya" data-e="dosya">📎 <span>' + (dosyaSec ? esc(dosyaSec.name).slice(0, 50) : "Dosya seçin (en fazla 5 MB)") + '</span></div>'
             + '<div class="uy"></div><button type="button" class="ana" data-e="belge">Belgeyi gönder</button>'
             + (og ? "" : '<button type="button" class="alt" data-e="utsye">← TC / vergi numarasıyla doğrulamaya dön</button>') + '</div>';
+        case "kurum":
+          return '<div class="kds"><h4>Kurumunuzu seçin</h4><p>Bu numaraya bağlı birden fazla ÜTS kaydı bulundu.</p><div class="sec">'
+            + s.kurumlar.map(function (k) { return '<button type="button" data-krn="' + esc(k.krn) + '">' + esc(k.ad) + '<small>ÜTS No: ' + esc(k.krn) + '</small></button>'; }).join("") + '</div></div>';
         case "bilgi":
-          return '<div class="kds"><h4>2/2 · Üyelik bilgileri</h4>'
+          return '<div class="kds">' + (s.kurum ? '<div class="kkur"><span>✓</span><div><b>' + esc(s.kurum.ad) + '</b>' + (s.kurum.krn ? '<small>ÜTS No: ' + esc(s.kurum.krn) + '</small>' : '') + '<em>ÜTS Doğrulandı 🔒</em><em class="t">' + esc(s.rozet || "") + '</em></div></div>' : '') + '<h4>2/2 · Üyelik bilgileri</h4>'
             + '<p>E-posta: <b>' + esc(s.email) + '</b></p>'
             + '<div class="iki"><div>' + alan("ad", "Adınız", "text", ' autocomplete="given-name" maxlength="60"') + '</div><div>' + alan("soyad", "Soyadınız", "text", ' autocomplete="family-name" maxlength="60"') + '</div></div>'
             + alan("cep", "Cep telefonu", "tel", ' autocomplete="tel" placeholder="05xx xxx xx xx" maxlength="16"')
@@ -722,7 +754,10 @@
           taslak.utsNo = no; taslak.no = "";
           if (no.length === 10) { taslak.kurumsal = true; taslak.kvkn = no; if (j.kurum && !taslak.kunvan) taslak.kunvan = j.kurum; }
           yerel("assistant", "Kaydınız başarıyla doğrulandı", true);
-          adim("bilgi", { email: e, kod: j.kod, dogrulandi: true });
+          var ks = (j.kurumlar && j.kurumlar.length) ? j.kurumlar : (j.kurum ? [{ krn: j.krn || "", ad: j.kurum }] : []);
+          var rz = j.tipi === "vkn" ? "Kurumsal" : "Muayenehane";
+          if (ks.length > 1) adim("kurum", { email: e, kod: j.kod, dogrulandi: true, kurumlar: ks, rozet: rz });
+          else adim("bilgi", { email: e, kod: j.kod, dogrulandi: true, kurum: ks[0] || null, rozet: rz });
         } else if (j.sonuc) {
           // ÜTS'de bulunamadı / uygun değil: belge adımına geç (e-posta taşınır)
           taslak.no = "";
@@ -815,7 +850,12 @@
     });
     ms.addEventListener("change", function (e) { var t = e.target; if (t.dataset && t.dataset.c) { taslak[t.dataset.c] = t.checked; if (t.dataset.c === "kurumsal") { ciz(); if (t.checked) { var u = ms.querySelector('.kds input[data-k="kunvan"]'); if (u) u.focus(); } } } });
     ms.addEventListener("click", function (e) {
-      var t = e.target.closest && e.target.closest(".kds [data-s],.kds [data-e],.kds [data-git],.kds [data-m]"); if (!t || mesgul) return;
+      var t = e.target.closest && e.target.closest(".kds [data-s],.kds [data-e],.kds [data-git],.kds [data-m],.kds [data-krn]"); if (!t || mesgul) return;
+      if (t.dataset.krn) {
+        var s0 = sh(), k = (s0.kurumlar || []).filter(function (z) { return z.krn === t.dataset.krn; })[0]; if (!k) return;
+        post(DOGRULA, { islem: "kurum_onay", email: s0.email, kod: s0.kod, krn: k.krn }).catch(function () {});
+        yerel("user", k.ad); adim("bilgi", { kurum: k }); return;
+      }
       if (t.dataset.m) { e.preventDefault(); metinGoster(t.dataset.m); return; }
       if (t.dataset.git) { location.href = t.dataset.git; return; }
       if (t.dataset.s) return basla(t.dataset.s);
