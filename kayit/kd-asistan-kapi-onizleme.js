@@ -218,7 +218,7 @@
           return '<div class="kds"><h4>Nasıl devam edelim?</h4><div class="sec">'
             + '<button type="button" data-s="hekim">🦷 Diş hekimiyim<small>ÜTS kaydınızla ya da diplomanızla 2 dakikada üye olun</small></button>'
             + '<button type="button" data-s="ogrenci">🎓 Diş hekimliği öğrencisiyim<small>Öğrenci belgenizle üye olun</small></button>'
-            + '<button type="button" data-s="giris">🔑 Zaten üyeyim<small>Giriş yapın ya da şifrenizi yenileyin</small></button>'
+            + '<button type="button" data-s="giris">🔑 Zaten üyeyim<small>Giriş sayfasına git</small></button>'
             + '<button type="button" data-s="soru">💬 Bir sorum var<small>Aşağıya yazın, yanıtlayayım</small></button></div></div>';
         case "uts":
           return '<div class="kds"><h4>1/2 · Mesleki doğrulama</h4>'
@@ -272,7 +272,7 @@
     function basla(tur) {
       if (tur === "hekim") { yerel("user", "Diş hekimiyim"); yerel("assistant", "Harika! Önce mesleğinizi doğrulayalım, ardından üyeliğinizi hemen açalım."); adim("uts", { tur: "uts" }); }
       else if (tur === "ogrenci") { yerel("user", "Diş hekimliği öğrencisiyim"); yerel("assistant", "Hoş geldiniz! Öğrenci belgenizle üyeliğinizi açabiliriz."); adim("belge", { tur: "ogrenci" }); }
-      else if (tur === "giris") { yerel("user", "Zaten üyeyim"); yerel("assistant", "[Üye girişi](/uye-girisi) sayfasından e-posta ve şifrenizle giriş yapabilirsiniz. Şifrenizi hatırlamıyorsanız [Şifremi unuttum](/sifremi-unuttum) sayfasından yenileyin."); adim("bitti"); }
+      else if (tur === "giris") { durum.sihir = { adim: "bitti" }; durum.acik = false; kaydet(); location.href = "/uye-girisi"; }
       else { yerel("user", "Bir sorum var"); yerel("assistant", "Tabii, sorunuzu aşağıya yazın. Üye olmaya hazır olduğunuzda yeniden başlatmak için yukarıdaki ↺ düğmesine basabilirsiniz."); adim("bitti"); setTimeout(function () { ta.focus(); }, 50); }
     }
 
@@ -413,7 +413,7 @@
     // İlk ziyarette kendiliğinden açıl (kapatırsa bir daha kendiliğinden açılmaz)
     var ILK = "kd-kapi-ilk-v1";
     try {
-      if (!localStorage.getItem(ILK)) { localStorage.setItem(ILK, String(Date.now())); setTimeout(sihirbaziBaslat, 1200); }
+      if (!localStorage.getItem(ILK) && !localStorage.getItem("kd-uye-gorundu")) { localStorage.setItem(ILK, String(Date.now())); setTimeout(sihirbaziBaslat, 1200); }
       else if (durum.acik && !sh()) { durum.sihir = { adim: "secim" }; kaydet(); ciz(); }
     } catch (e) { }
   })();
@@ -425,6 +425,7 @@
     var uye = [].slice.call(document.querySelectorAll("a")).some(function (a) { return /\/cikis(\b|$)|çıkış/i.test((a.getAttribute("href") || "") + " " + (a.textContent || "")); });
     var BAYRAK = "kd-asistan-karsilandi";
     if (!uye) { try { sessionStorage.removeItem(BAYRAK); } catch (e) {} return; }
+    try { localStorage.setItem("kd-uye-gorundu", "1"); } catch (e) {}
     try { if (sessionStorage.getItem(BAYRAK)) return; sessionStorage.setItem(BAYRAK, "1"); } catch (e) { return; }
     function goster(ad) {
       durum.karsilama = "Hoş geldiniz " + (ad ? ad + " " : "") + "Hocam! Ben Kristal asistanınız. Alışverişiniz boyunca size yardımcı olmak için buradayım.";
