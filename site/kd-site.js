@@ -417,7 +417,8 @@
             };
             t.kurumDegistir = secim;
             if (ks.length > 1) secim(); else bitir(ks[0] || null);
-          } else if (j && j.sonuc) { t.belge = true; ciz('<div class="m red" role="alert"><span class="ik">!</span>Kaydınız doğrulanamadı. Belge ile devam edelim.</div>'); }
+          } else if (j && j.firma) { ciz('<div class="m red" role="alert"><span class="ik">!</span>Bu numara ÜTS\'de bir firma / depo kaydı olarak görünüyor. Üyelik yalnızca diş hekimleri ve diş hekimliği öğrencileri içindir.</div>'); }
+          else if (j && j.sonuc) { t.belge = true; ciz('<div class="m red" role="alert"><span class="ik">!</span>Kaydınız doğrulanamadı. Belge ile devam edelim.</div>'); }
           else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Doğrulanamadı.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
         });
         return;
@@ -782,6 +783,8 @@
           var rz = j.tipi === "vkn" ? "Kurumsal" : "Muayenehane";
           if (ks.length > 1) adim("kurum", { email: e, kod: j.kod, dogrulandi: true, kurumlar: ks, rozet: rz });
           else adim("bilgi", { email: e, kod: j.kod, dogrulandi: true, kurum: ks[0] || null, rozet: rz });
+        } else if (j.firma) {
+          uyari("Bu numara ÜTS'de bir firma / depo kaydı olarak görünüyor. Üyelik yalnızca diş hekimleri ve diş hekimliği öğrencileri içindir.");
         } else if (j.sonuc) {
           // ÜTS'de bulunamadı / uygun değil: belge adımına geç (e-posta taşınır)
           taslak.no = "";
