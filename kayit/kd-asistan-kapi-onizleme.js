@@ -30,7 +30,7 @@
     + ".kda-m.u{margin-left:auto;background:#b8892e;color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap}"
     + ".kda-m.a{background:#fff;border:1px solid #eee5cf;border-bottom-left-radius:4px}"
     + ".kda-m.a p{margin:0 0 8px}.kda-m.a p:last-child{margin:0}.kda-m.a ul,.kda-m.a ol{margin:4px 0 8px;padding-left:20px}.kda-m.a li{margin:2px 0}"
-    + ".kda-m.a a{color:#8a5f12;font-weight:600;text-decoration:underline}.kda-m.e{background:#fdecec;color:#8a1c1c}"
+    + ".kda-m.a a{color:#8a5f12;font-weight:600;text-decoration:underline}.kda-m.e{background:#fdecec;color:#8a1c1c}.kda-m.ok{background:#e9f7ee;border-color:#b9e2c6;color:#17632f;font-weight:700}.kda-m.ok .tik{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1f9d4c;color:#fff;font-size:13px;margin-right:8px;vertical-align:-5px}"
     + ".kda-cs{display:flex;flex-direction:column;gap:6px;margin:-2px 0 10px}"
     + ".kda-c{display:flex;align-items:center;gap:8px;border:1px solid #e4d3a4;background:#fffdf7;border-radius:10px;padding:8px 10px;text-decoration:none;color:#222;font-size:13px}"
     + ".kda-c:hover{background:#fff6e0}.kda-c span{flex:1}.kda-c small{color:#8a6a24;display:block}.kda-c i{font-style:normal;color:#b8892e;font-weight:700}"
@@ -104,7 +104,8 @@
     durum.mesajlar.forEach(function (m, i) {
       if (m.role === "user") h += '<div class="kda-m u">' + esc(m.content) + "</div>";
       else {
-        h += '<div class="kda-m a' + (m.hata ? " e" : "") + '">' + md(m.content) + "</div>";
+        h += m.basari ? '<div class="kda-m a ok"><p><span class="tik">✓</span>' + esc(m.content) + "</p></div>"
+          : '<div class="kda-m a' + (m.hata ? " e" : "") + '">' + md(m.content) + "</div>";
         var us = durum.urunler[i] || [];
         if (us.length) h += '<div class="kda-cs">' + us.map(function (u) {
           var g = guvenliUrl(u.url); if (!g) return "";
@@ -184,7 +185,7 @@
     var taslak = {}, sifre = { a: "", b: "" }, dosyaSec = null, mesgul = false;
     function sh() { return durum.sihir || null; }
     function adim(a, ek) { durum.sihir = durum.sihir || {}; durum.sihir.adim = a; if (ek) for (var k in ek) durum.sihir[k] = ek[k]; kaydet(); ciz(); }
-    function yerel(rol, metin) { durum.mesajlar.push({ role: rol, content: metin, yerel: true }); kaydet(); }
+    function yerel(rol, metin, basari) { var m = { role: rol, content: metin, yerel: true }; if (basari) m.basari = true; durum.mesajlar.push(m); kaydet(); }
     function post(url, govde) {
       return fetch(url, { method: "POST", headers: H, body: JSON.stringify(govde) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.__ok = r.ok; return j; }); });
@@ -290,11 +291,13 @@
         if (j.ok && j.kod) {
           taslak.utsNo = no; taslak.no = "";
           if (no.length === 10) { taslak.kurumsal = true; taslak.kvkn = no; if (j.kurum && !taslak.kunvan) taslak.kunvan = j.kurum; }
-          yerel("assistant", "✓ ÜTS kaydınız doğrulandı" + (j.kurum ? " (" + j.kurum + ")" : "") + ". Son adım: üyelik bilgileriniz.");
+          yerel("assistant", "Kaydınız başarıyla doğrulandı", true);
           adim("bilgi", { email: e, kod: j.kod, dogrulandi: true });
         } else if (j.sonuc) {
-          yerel("assistant", hata(j) + "\n\nİsterseniz diploma ya da mezun belgenizle devam edebilirsiniz; aşağıdaki bağlantıyı kullanın.");
-          kaydet(); ciz();
+          // ÜTS'de bulunamadı / uygun değil: belge adımına geç (e-posta taşınır)
+          taslak.no = "";
+          yerel("assistant", "Kaydınız doğrulanamadı. Belge ile devam edelim.");
+          adim("belge", { tur: "hekim_belge" });
         } else uyari(hata(j));
       }).catch(function () { kilitle(false); uyari("Bağlantı kurulamadı. Biraz sonra tekrar deneyin."); });
     }
