@@ -41,6 +41,31 @@
   }
   onayKontrol();
 
+  // Ürün sayfası: üye olmayan ziyaretçiye mevzuat uyarısı ve üyelik bağlantısı (fiyat kutusunun altında)
+  function urunUyari() {
+    if (document.getElementById("kd-urun-uyari")) return true;
+    var sag = document.querySelector(".product-right"); if (!sag) return !/\/urun\//.test(location.pathname);
+    var uye = [].slice.call(document.querySelectorAll("a")).some(function (a) { return /\/cikis(\b|$)/i.test(a.getAttribute("href") || "") || /^\s*çıkış\s*$/i.test(a.textContent || ""); });
+    if (uye) return true;
+    var st = document.createElement("style");
+    st.textContent = "#kd-urun-uyari{margin:14px 0;border:1px solid #f0d3cf;background:#fff6f4;border-radius:12px;padding:13px 15px;font-size:13.5px;line-height:1.55;color:#5a2a24}"
+      + "#kd-urun-uyari b{display:block;color:#8a2a1f;margin-bottom:4px;font-size:14px}#kd-urun-uyari ul{margin:0;padding-left:18px}#kd-urun-uyari li{margin:2px 0}"
+      + "#kd-urun-uyari .d{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#kd-urun-uyari .d a{padding:8px 14px;border-radius:9px;font-weight:800;font-size:13px;text-decoration:none}"
+      + "#kd-urun-uyari .d a.u{background:linear-gradient(135deg,#c9a24a,#9c7424);color:#fff}#kd-urun-uyari .d a.g{border:1.5px solid #b8892e;color:#8a6a22;background:#fff}";
+    document.head.appendChild(st);
+    var k = document.createElement("div"); k.id = "kd-urun-uyari";
+    k.innerHTML = "<b>⚠ Profesyonel kullanım içindir</b><ul>"
+      + "<li>Sitemizdeki tıbbi cihazlar yalnızca diş hekimlerinin ve sağlık kuruluşlarının profesyonel kullanımına yöneliktir.</li>"
+      + "<li>Fiyatları görmek ve satın almak için doğrulanmış hekim üyeliği gerekir.</li>"
+      + "<li>Sağlık Bakanlığı mevzuatı gereği bu ürünler profesyonel olmayan kişilere satılmaz; ürün bilgileri bilgilendirme amaçlıdır.</li></ul>"
+      + '<div class="d"><a class="u" href="/uye-ol">Ücretsiz hekim üyeliği</a><a class="g" href="/uye-girisi">Giriş yap</a></div>';
+    var fiyat = sag.querySelector(".kd-wa-price");
+    if (fiyat && fiyat.parentNode) fiyat.parentNode.insertBefore(k, fiyat.nextSibling);
+    else { var bas = sag.querySelector(".product-title"); (bas && bas.parentNode ? bas.parentNode : sag).insertBefore(k, bas ? bas.nextSibling : sag.firstChild); }
+    return true;
+  }
+  if (!urunUyari()) { var un = 0; var ut = setInterval(function () { if (urunUyari() || ++un > 20) clearInterval(ut); }, 300); }
+
   function bas() {
     var fm = document.getElementById("signup-form");
     var sel = fm && fm.querySelector('[name="custom_form_field_6"]');
@@ -328,7 +353,7 @@
         istek({ islem: "uts", email: bb.email, no: no }, b).then(function (j) {
           if (j && j.ok && j.kod) {
             ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div>');
-            ki.querySelectorAll("input,button").forEach(function (el) { el.disabled = true; });
+            ki.querySelectorAll("input,button").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
             formuAc(bb, j.kod, "ÜTS doğrulandı", "hekim");
           } else if (j && j.sonuc) { t.belge = true; ciz('<div class="m bilgi">Kaydınız doğrulanamadı. Belge ile devam edelim.</div>'); }
           else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Doğrulanamadı.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
@@ -346,7 +371,7 @@
             if (j && j.ok && j.kod) {
               ciz(j.dogrulandi ? '<div class="m ok"><span class="tik">✓</span>Belgeniz kontrol edildi, kaydınız doğrulandı</div>'
                 : '<div class="m bilgi">Belgeniz alındı. Formu tamamlayın; belgeniz ekibimizce kontrol edildikten sonra üyeliğiniz açılır.</div>');
-              ki.querySelectorAll("input,button").forEach(function (el) { el.disabled = true; });
+              ki.querySelectorAll("input,button").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
               formuAc(bb, j.kod, "belge yüklendi", tur);
             } else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Belge gönderilemedi.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
           });
