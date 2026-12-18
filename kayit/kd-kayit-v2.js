@@ -306,7 +306,7 @@
       var pr = b.ad.split(/\s+/), ad = fm.querySelector('[name="firstname"]'), soy = fm.querySelector('[name="surname"]'), cell = fm.querySelector('[name="cell"]');
       if (ad) ad.value = pr.slice(0, -1).join(" "); if (soy) soy.value = pr[pr.length - 1];
       em.value = b.email;
-      if (cell) cell.value = "(" + b.cep.slice(0, 3) + ") " + b.cep.slice(3, 6) + " " + b.cep.slice(6, 8) + " " + b.cep.slice(8);
+      if (cell && b.cep) cell.value = "+90 (" + b.cep.slice(0, 3) + ") " + b.cep.slice(3, 6) + " " + b.cep.slice(6, 8) + " " + b.cep.slice(8);
       [ad, soy, em, cell].forEach(function (el) { if (el) el.dispatchEvent(new Event("input", { bubbles: true })); });
       x.secim(); var ic = fm.querySelector(".kdk"); if (ic) ic.innerHTML = ""; x.tamamla(kod, ek);
       x.msj("ok", "✓ Kaydınız başarıyla doğrulandı (" + x.esc(kod) + "). Şifrenizi belirleyip Kaydet'e basın.");
