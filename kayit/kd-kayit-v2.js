@@ -226,6 +226,8 @@
     var fm = x.fm, sel = x.sel, em = x.em;
     var kap = fm.closest(".col-12") || fm.parentElement; // formun kutusu
     if (document.getElementById("kdu")) return;
+    // Formun üstündeki mevzuat kutusu: aynı bilgi üst bölümde ve sitenin her yerinde var, burada gizlenir
+    var eskiUyari = document.getElementById("kd-uye-uyari"); if (eskiUyari) eskiUyari.style.display = "none";
     var css = "#kdu{--a:#b8892e;--a2:#d9b25f;--k:#2b2825;--g:#6d665e;margin:6px 0 26px;font-family:inherit;color:var(--k)}"
       + "#kdu *{box-sizing:border-box}#kdu .ust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}"
       + "@media(max-width:900px){#kdu .ust{grid-template-columns:1fr}}"
