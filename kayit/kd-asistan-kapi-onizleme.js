@@ -203,7 +203,7 @@
       + ".kds .onay{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:400;color:#4a443c;line-height:1.4}.kds .onay input{margin-top:2px;width:17px;height:17px;flex:none;accent-color:#b8892e}"
       + ".kds .onay a{color:#8a6a22;font-weight:700;text-decoration:underline;cursor:pointer}"
       + ".kds .uy{color:#a3261b;font-size:12.5px;margin-top:6px;min-height:0}.kds .dosya{display:flex;align-items:center;gap:8px;border:1.5px dashed #d4c29a;border-radius:10px;padding:10px;cursor:pointer;color:#6b5a33;background:#fff}"
-      + ".kds .ipucu{font-size:12px;color:#8a8278;margin-top:4px}"
+      + ".kds .ipucu{font-size:12px;color:#8a8278;margin-top:4px}.kds .kdk{border-left:3px solid #e3d3a8;padding:0 0 2px 10px;margin:4px 0 2px}"
       + ".kdm{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;z-index:5}.kdm>div{margin:auto;background:#fff;border-radius:14px;width:92%;max-height:86%;display:flex;flex-direction:column}"
       + ".kdm .i{overflow:auto;padding:14px 16px;font-size:13px;line-height:1.5}.kdm .k{border:0;border-top:1px solid #eee;background:#faf7f1;height:44px;font:inherit;font-weight:800;color:#8a6a22;cursor:pointer;border-radius:0 0 14px 14px}";
     var st2 = document.createElement("style"); st2.textContent = css2; document.head.appendChild(st2);
@@ -222,7 +222,7 @@
             + '<button type="button" data-s="soru">💬 Bir sorum var<small>Aşağıya yazın, yanıtlayayım</small></button></div></div>';
         case "uts":
           return '<div class="kds"><h4>1/2 · Mesleki doğrulama</h4>'
-            + '<p>Kendi <b>TC kimlik numaranızı</b> (muayenehane sahibiyseniz) ya da çalıştığınız <b>kliniğin vergi numarasını</b> yazın. ÜTS (Ürün Takip Sistemi) kaydından anında kontrol ediyoruz; numara saklanmaz.</p>'
+            + '<p>Kendi <b>TC kimlik numaranızı</b> (muayenehane sahibiyseniz) ya da çalıştığınız <b>kliniğin vergi numarasını</b> yazın. ÜTS (Ürün Takip Sistemi) kaydından anında kontrol ediyoruz. Numaranız mevzuat gereği ÜTS satış bildirimleri için üyelik kaydınıza işlenir.</p>'
             + alan("email", "E-posta adresiniz", "email", ' autocomplete="email" maxlength="120"')
             + alan("no", "TC kimlik no / Vergi no", "text", ' inputmode="numeric" maxlength="11" autocomplete="off"')
             + '<div class="uy"></div><button type="button" class="ana" data-e="uts">Doğrula</button>'
@@ -245,6 +245,10 @@
             + '<label>Şifre belirleyin</label><input data-p="a" type="password" autocomplete="new-password" maxlength="40">'
             + '<label>Şifre (tekrar)</label><input data-p="b" type="password" autocomplete="new-password" maxlength="40">'
             + '<div class="ipucu">En az 6 karakter. Şifreniz bu sohbete yazılmaz, doğrudan üyeliğinize kaydedilir.</div>'
+            + '<label class="onay"><input type="checkbox" data-c="kurumsal"' + (taslak.kurumsal ? " checked" : "") + '><span>Faturamı kurum / klinik adına istiyorum</span></label>'
+            + (taslak.kurumsal ? '<div class="kdk">' + alan("kunvan", "Firma / klinik unvanı", "text", ' maxlength="200" autocomplete="organization"')
+              + '<div class="iki"><div>' + alan("kvd", "Vergi dairesi", "text", ' maxlength="60"') + '</div><div>' + alan("kvkn", "Vergi no", "text", ' inputmode="numeric" maxlength="11"') + '</div></div>'
+              + '<div class="ipucu">Şahıs firmasında vergi no yerine 11 haneli TC kimlik no yazılabilir.</div></div>' : '')
             + '<label class="onay"><input type="checkbox" data-c="sozlesme"' + (taslak.sozlesme ? " checked" : "") + '><span><a data-m="user-agreement-wrapper">Üyelik sözleşmesini</a> kabul ediyorum, <a data-m="personal-data-agreement-wrapper">Aydınlatma Metnini</a> okudum.</span></label>'
             + '<label class="onay"><input type="checkbox" data-c="ileti"' + (taslak.ileti ? " checked" : "") + '><span>Kampanya ve yeniliklerden e-posta / SMS ile haberdar olmak istiyorum (isteğe bağlı).</span></label>'
             + '<div class="uy"></div><button type="button" class="ana" data-e="kayit">Üyeliğimi oluştur</button></div>';
@@ -284,7 +288,8 @@
       post(DOGRULA, { islem: "uts", email: e, no: no }).then(function (j) {
         kilitle(false);
         if (j.ok && j.kod) {
-          taslak.no = "";
+          taslak.utsNo = no; taslak.no = "";
+          if (no.length === 10) { taslak.kurumsal = true; taslak.kvkn = no; if (j.kurum && !taslak.kunvan) taslak.kunvan = j.kurum; }
           yerel("assistant", "✓ ÜTS kaydınız doğrulandı" + (j.kurum ? " (" + j.kurum + ")" : "") + ". Son adım: üyelik bilgileriniz.");
           adim("bilgi", { email: e, kod: j.kod, dogrulandi: true });
         } else if (j.sonuc) {
@@ -326,9 +331,15 @@
       if (!/^0?5\d{9}$/.test((taslak.cep || "").replace(/\D/g, "").replace(/^90/, ""))) return uyari("Cep telefonunuzu 05xx xxx xx xx şeklinde yazın.");
       if (sifre.a.length < 6) return uyari("Şifreniz en az 6 karakter olmalı.");
       if (sifre.a !== sifre.b) return uyari("İki şifre aynı değil.");
+      var kurumsal = null;
+      if (taslak.kurumsal) {
+        var kn = (taslak.kvkn || "").replace(/\D/g, "");
+        if ((taslak.kunvan || "").trim().length < 3 || (taslak.kvd || "").trim().length < 2 || (kn.length !== 10 && kn.length !== 11)) return uyari("Kurumsal fatura için unvan, vergi dairesi ve vergi numarasını yazın (ya da kutunun işaretini kaldırın).");
+        kurumsal = { unvan: taslak.kunvan.trim(), vd: taslak.kvd.trim(), vkn: kn };
+      }
       if (!taslak.sozlesme) return uyari("Devam etmek için üyelik sözleşmesini ve aydınlatma metnini onaylayın.");
       kilitle(true);
-      post(KAYIT, { kod: s.kod, email: s.email, ad: taslak.ad, soyad: taslak.soyad, cep: taslak.cep, sifre: sifre.a, sozlesme: true, ileti: !!taslak.ileti })
+      post(KAYIT, { kod: s.kod, email: s.email, ad: taslak.ad, soyad: taslak.soyad, cep: taslak.cep, sifre: sifre.a, sozlesme: true, ileti: !!taslak.ileti, no: taslak.utsNo || "", kurumsal: kurumsal })
         .then(function (j) {
           kilitle(false);
           if (j.durum === "aktif") { yerel("assistant", "🎉 Hoş geldiniz " + taslak.ad + " Hocam! Üyeliğiniz açıldı, sizi giriş yapıyorum."); adim("aktif"); }
@@ -369,7 +380,7 @@
       if (t.dataset.k) taslak[t.dataset.k] = t.value;
       if (t.dataset.p) sifre[t.dataset.p] = t.value;
     });
-    ms.addEventListener("change", function (e) { var t = e.target; if (t.dataset && t.dataset.c) taslak[t.dataset.c] = t.checked; });
+    ms.addEventListener("change", function (e) { var t = e.target; if (t.dataset && t.dataset.c) { taslak[t.dataset.c] = t.checked; if (t.dataset.c === "kurumsal") { ciz(); if (t.checked) { var u = ms.querySelector('.kds input[data-k="kunvan"]'); if (u) u.focus(); } } } });
     ms.addEventListener("click", function (e) {
       var t = e.target.closest && e.target.closest(".kds [data-s],.kds [data-e],.kds [data-git],.kds [data-m]"); if (!t || mesgul) return;
       if (t.dataset.m) { e.preventDefault(); metinGoster(t.dataset.m); return; }
