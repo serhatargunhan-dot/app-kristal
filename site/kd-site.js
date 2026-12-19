@@ -1,4 +1,4 @@
-/* kd-site.js — kd-kayit.js + kd-asistan.js + kd-frez-yukle.js (kristal-app/site'tan derlenir) */
+/* kd-site.js — kd-kayit.js + kd-asistan.js + kd-frez-yukle.js + kd-araclar.js (kristal-app/site'tan derlenir) */
 /* KD-KAYIT: /uye-ol sayfasında mesleki doğrulama adımı.
    Meslek "Diş Hekimiyim" -> TC kimlik no (muayenehane) ya da klinik vergi no ÜTS'den doğrulanır.
    ya da diploma / mezun belgesi yüklenir. Meslek "Öğrencisiyim" -> öğrenci belgesi yüklenir. Belgeleri yapay zeka okur.
@@ -1064,5 +1064,100 @@
     document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".toggle-bar")) setTimeout(function () { if (!document.getElementById("kd-frez-mob")) { var fm = document.getElementById("kd-fl-mob"); if (fm) { var d = document.createElement("div"); d.id = "kd-frez-mob"; d.innerHTML = '<a href="' + SAYFA + '">' + ETIKET.toLocaleUpperCase("tr") + "</a>"; fm.parentNode.insertBefore(d, fm.nextSibling); } } }, 300); }, true);
   }
   function basla() { try { menu(); } catch (e) {} try { yukle(); } catch (e) {} }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
+})();
+
+/* KD-ARACLAR: hekim araçlarını sitede doğru yerlere gömer (20.12.2026, Serhat onayladı).
+   1) Anasayfa: kampanya bandının altına "Hekim Araçları" bandı (Frez Bulucu, Fiyat Listemi Hazırla, Hazır Klinik Paketi)
+   2) Frez kategori sayfaları: ürünlerin üstünde "Bildiğiniz frez kodunu yazın" kutusu
+   3) Frank Dental elmas frez ürün sayfaları: Frank kodu, Komet karşılığı, katalog sıra no, içinde olduğu setler
+   4) Sepet: "Fiyat Listemi Hazırla" kutusu
+   5) /sayfa/klinik-paketi: app.kristaldisdeposu.com/klinik/kd-klinik.js yüklenir */
+(function () {
+  if (window.__kdAraclar) return; window.__kdAraclar = 1;
+  var Y = location.pathname, APP = "https://app.kristaldisdeposu.com";
+  var SIRA = { "368": "1–6", "369": "7", "379": "8–14", "389": "15–16", "390": "17–19", "390L": "20–23", "392": "24–25", "392L": "26", "801": "27–47", "801L": "48–54", "802": "55–59", "805": "60–67", "806": "68–74", "807": "75–80", "809": "81", "811": "82–84", "815": "85", "822": "86–90", "824A": "91", "828": "92", "830": "93–98", "830L": "99–104", "834": "105–106", "835": "107–113", "835KR": "114–117", "836": "118–123", "836KR": "124–129", "837": "130–134", "837KR": "135–139", "837L": "140–144", "838": "145–153", "839": "154", "842": "155–156", "845": "157–161", "845KR": "162–165", "846": "166–170", "846KR": "171", "847": "172–176", "847KR": "177–179", "848": "180–185", "848L": "186–188", "850": "189–195", "850L": "196–199", "851": "200–203", "852": "204–210", "855": "211–215", "856": "216–222", "856KFS": "223–224", "856L": "225–230", "858": "231–235", "859": "236–242", "859L": "243–247", "860": "248–251", "861": "252–253", "862": "254–259", "863": "260–265", "864": "266–269", "877": "270–274", "877K": "275–280", "878": "281–285", "878FS": "286–287", "878K": "288–294", "879": "295–299", "879K": "300–305", "879L": "306–308", "880": "309–311", "881": "312–316", "882": "317–320", "884": "321–322", "885": "323–325", "886": "326–330", "889": "331–332", "899": "333–334", "905": "335", "909": "336–338", "973": "339", "V850": "340", "6051": "341", "6052": "342", "6053": "343", "6055": "344–345", "Z379": "346–347", "Z801": "348", "Z850": "349–350", "Z856": "351", "Z863": "352", "Z880": "353–354", "Z881": "355–356" };
+  var SETS = {"368":[["Onlay-Overlay Seti","dr-hakan-colak-onlay-overlay-frez-seti"],["Quick Preparation Seti","quick-preparation-set-kesim-frez-seti"],["Kompozit-Porselen Bitim ve Cila Seti","elmas-frez-kompozit-porselen-bitim-ve-cila-seti"]],"379":[["Güvenli Crown Preparation Seti","guvenli-crown-preparation-seti-elmas-frez"],["Lamine Veneer Seti","prof-dr-aslihan-usumez-lamine-veneer-frez-seti"],["Porselen Laminate Veneer Preparation Seti","dt-caner-alp-porselen-laminate-veneer-preparation-frez-seti"],["CVS Ceramic Lamine Veneer Seti","cvs-ceramic-veneer-set-lamine-seti"],["Seramik-Porselen Kron Seti","seramik-porselen-kron-set-elmas-frez"]],"801":[["Onlay-Overlay Seti","dr-hakan-colak-onlay-overlay-frez-seti"],["Kompozit-Porselen Bitim ve Cila Seti","elmas-frez-kompozit-porselen-bitim-ve-cila-seti"],["Endodontik Giriş Kavitesi Seti","hayrullah-kaya-endodontik-giris-kavitesi-frez-seti"],["Endodonti Seti","doc-dr-ismail-davut-capar-endodonti-frez-seti"]],"802":[["Endodonti Seti","doc-dr-ismail-davut-capar-endodonti-frez-seti"]],"834":[["Lamine Veneer Seti","prof-dr-aslihan-usumez-lamine-veneer-frez-seti"],["Porselen Laminate Veneer Preparation Seti","dt-caner-alp-porselen-laminate-veneer-preparation-frez-seti"],["CVS Ceramic Lamine Veneer Seti","cvs-ceramic-veneer-set-lamine-seti"]],"837":[["Quick Preparation Seti","quick-preparation-set-kesim-frez-seti"]],"839":[["Onlay-Overlay Seti","dr-hakan-colak-onlay-overlay-frez-seti"]],"846":[["Onlay-Overlay Seti","dr-hakan-colak-onlay-overlay-frez-seti"]],"850":[["Quick Preparation Seti","quick-preparation-set-kesim-frez-seti"],["Porselen Laminate Veneer Preparation Seti","dt-caner-alp-porselen-laminate-veneer-preparation-frez-seti"]],"851":[["Direct Kompozit Seti","dr-hakan-colak-direct-kompozit-frez-seti"],["Endodontik Giriş Kavitesi Seti","hayrullah-kaya-endodontik-giris-kavitesi-frez-seti"]],"852":[["CVS Ceramic Lamine Veneer Seti","cvs-ceramic-veneer-set-lamine-seti"]],"856":[["Güvenli Crown Preparation Seti","guvenli-crown-preparation-seti-elmas-frez"],["Kompozit-Porselen Bitim ve Cila Seti","elmas-frez-kompozit-porselen-bitim-ve-cila-seti"],["Seramik-Porselen Kron Seti","seramik-porselen-kron-set-elmas-frez"]],"859":[["Quick Preparation Seti","quick-preparation-set-kesim-frez-seti"]],"862":[["Direct Kompozit Seti","dr-hakan-colak-direct-kompozit-frez-seti"]],"863":[["Kompozit-Porselen Bitim ve Cila Seti","elmas-frez-kompozit-porselen-bitim-ve-cila-seti"]],"879":[["Quick Preparation Seti","quick-preparation-set-kesim-frez-seti"]],"882":[["Quick Preparation Seti","quick-preparation-set-kesim-frez-seti"]],"885":[["Kompozit-Porselen Bitim ve Cila Seti","elmas-frez-kompozit-porselen-bitim-ve-cila-seti"]],"889":[["Direct Kompozit Seti","dr-hakan-colak-direct-kompozit-frez-seti"],["Lamine Veneer Seti","prof-dr-aslihan-usumez-lamine-veneer-frez-seti"],["CVS Ceramic Lamine Veneer Seti","cvs-ceramic-veneer-set-lamine-seti"]],"899":[["Onlay-Overlay Seti","dr-hakan-colak-onlay-overlay-frez-seti"]],"973":[["Direct Kompozit Seti","dr-hakan-colak-direct-kompozit-frez-seti"]],"845KR":[["Direct Kompozit Seti","dr-hakan-colak-direct-kompozit-frez-seti"],["Onlay-Overlay Seti","dr-hakan-colak-onlay-overlay-frez-seti"]],"830L":[["Direct Kompozit Seti","dr-hakan-colak-direct-kompozit-frez-seti"]],"878K":[["Onlay-Overlay Seti","dr-hakan-colak-onlay-overlay-frez-seti"],["Güvenli Crown Preparation Seti","guvenli-crown-preparation-seti-elmas-frez"]],"856KFS":[["Güvenli Crown Preparation Seti","guvenli-crown-preparation-seti-elmas-frez"]],"878FS":[["Güvenli Crown Preparation Seti","guvenli-crown-preparation-seti-elmas-frez"]],"V850":[["Lamine Veneer Seti","prof-dr-aslihan-usumez-lamine-veneer-frez-seti"],["CVS Ceramic Lamine Veneer Seti","cvs-ceramic-veneer-set-lamine-seti"]],"850L":[["Porselen Laminate Veneer Preparation Seti","dt-caner-alp-porselen-laminate-veneer-preparation-frez-seti"]],"837KR":[["Seramik-Porselen Kron Seti","seramik-porselen-kron-set-elmas-frez"]],"836KR":[["Seramik-Porselen Kron Seti","seramik-porselen-kron-set-elmas-frez"]]};
+  function st(css) { var s = document.createElement("style"); s.textContent = css; document.head.appendChild(s); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var IK = {
+    frez: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="2"><path d="M12 2v6M9 8h6l-1 6h-4z"/><path d="M12 14v8"/></svg>',
+    liste: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    klinik: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="2" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12z"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/></svg>'
+  };
+
+  function anasayfa() {
+    if (Y !== "/" || document.getElementById("kd-araclar-band")) return;
+    var hedef = document.getElementById("kd-hediye-b"); hedef = hedef ? hedef.closest("section") || hedef : null;
+    if (!hedef) { var m = document.querySelector("main .container .row"); hedef = m && m.firstElementChild; }
+    if (!hedef) return;
+    st("#kd-araclar-band{background:#2b2724;border-radius:16px;padding:22px;color:#f4efe6;margin:18px 0}#kd-araclar-band h3{margin:0 0 4px;font-size:22px;color:#fff;font-weight:800}#kd-araclar-band>p{margin:0 0 16px;color:#cfc6b8;font-size:15px}"
+      + "#kd-araclar-band .kk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:760px){#kd-araclar-band .kk{grid-template-columns:1fr}}"
+      + "#kd-araclar-band .k{background:#352f2a;border:1px solid #4a423a;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}#kd-araclar-band .ik{width:42px;height:42px;border-radius:10px;background:rgba(201,162,75,.15);display:flex;align-items:center;justify-content:center}"
+      + "#kd-araclar-band h4{margin:0;font-size:17px;color:#fff;font-weight:800}#kd-araclar-band .k p{margin:0;color:#cfc6b8;font-size:14px;flex:1}#kd-araclar-band .k a{align-self:flex-start;background:#c9a24b;color:#2b2724!important;font-weight:800;border-radius:9px;padding:8px 14px;text-decoration:none;font-size:14px}");
+    var s = document.createElement("section"); s.className = "col-12";
+    s.innerHTML = '<div id="kd-araclar-band"><h3>Hekim Araçları</h3><p>Siparişinizi hızlandıran, yalnızca Kristal’de olan araçlar.</p><div class="kk">'
+      + '<div class="k"><span class="ik">' + IK.frez + '</span><h4>Frez Bulucu</h4><p>Komet ya da Meisinger kodunu yazın, Frank Dental karşılığını bulun.</p><a href="/sayfa/frez-bulucu">Kodu yaz</a></div>'
+      + '<div class="k"><span class="ik">' + IK.liste + '</span><h4>Fiyat Listemi Hazırla</h4><p>Ürün listenizi yapıştırın ya da yükleyin, tek seferde fiyatlandıralım.</p><a href="/sayfa/fiyat-listemi-hazirla">Listeyi yükle</a></div>'
+      + '<div class="k"><span class="ik">' + IK.klinik + '</span><h4>Hazır Klinik Paketi</h4><p>Ünit, panoramik, otoklav, kompresör ve diğerleri: kliniğinizi tek teklifle kuralım.</p><a href="/sayfa/klinik-paketi">Paketi oluştur</a></div></div></div>';
+    hedef.parentNode.insertBefore(s, hedef.nextSibling);
+  }
+
+  function frezKategori() {
+    if (Y.indexOf("/kategori/") !== 0 || document.getElementById("kd-frez-kutu")) return;
+    var h = (document.querySelector("h1") || {}).textContent || document.title;
+    if (!/frez/i.test(h + " " + Y)) return;
+    var hedef = document.getElementById("product-list-container"); if (!hedef) return;
+    st("#kd-frez-kutu{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#2b2724;border-radius:14px;padding:14px 16px;color:#f4efe6;margin:0 0 16px}#kd-frez-kutu b{font-size:16px;color:#fff}#kd-frez-kutu small{color:#cfc6b8;display:block;font-size:13px}"
+      + "#kd-frez-kutu form{flex:1;min-width:220px;display:flex;background:#fff;border-radius:10px;padding:4px}#kd-frez-kutu input{flex:1;border:0;font:inherit;padding:8px 10px;outline:none;color:#22201d}#kd-frez-kutu button{background:#c9a24b;border:0;border-radius:8px;font:inherit;font-weight:800;padding:0 16px;cursor:pointer;color:#2b2724}");
+    var d = document.createElement("div"); d.id = "kd-frez-kutu";
+    d.innerHTML = '<div><b>Bildiğiniz frez kodunu yazın</b><small>Komet, Meisinger ya da ISO kodu → Frank Dental karşılığı</small></div><form><input placeholder="Örn. 6856.314.016" aria-label="Frez kodu"><button>Bul</button></form>';
+    d.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); var v = d.querySelector("input").value.trim(); location.href = "/sayfa/frez-bulucu" + (v ? "#kod=" + encodeURIComponent(v) : ""); });
+    hedef.parentNode.insertBefore(d, hedef);
+  }
+
+  function frezUrun() {
+    if (Y.indexOf("/urun/") !== 0 || document.getElementById("kd-frez-satir")) return;
+    var h1 = (document.querySelector("h1") || {}).textContent || "";
+    if (!/frez/i.test(h1) || !/Frank/i.test(document.body.textContent.slice(0, 20000))) return;
+    var fiyat = document.querySelector(".product-price-container"); if (!fiyat) return;
+    var slug = Y.replace(/^\/urun\//, "").replace(/\/$/, "");
+    fetch(APP + "/frez/veri.json?v=20261220b").then(function (r) { return r.json(); }).then(function (d) {
+      var r = d.filter(function (x) { return x[5] === slug; })[0]; if (!r) return;
+      var sek = r[0], boy = r[1], renk = r[2], sap = r[3], tip = r[4];
+      var G = { siyah: "SG", yesil: "G", mavi: "", kirmizi: "F", sari: "C", beyaz: "UF" }, KG = { kirmizi: "", sari: "F", beyaz: "UF" };
+      var g = tip === "k" ? KG[renk] : G[renk];
+      var frank = (tip === "k" ? "C." : "D.") + sek + (boy ? "." + boy : "") + (g ? "." + g : "") + "." + sap;
+      var komet = "";
+      if (tip === "e" && /^\d{3}[A-Z]*$/.test(sek) && boy) {
+        var on = { kirmizi: "8", yesil: "6", siyah: "5", sari: "8" }[renk] || "", son = renk === "sari" ? "EF" : renk === "beyaz" ? "UF" : "";
+        var sk = { FG: "314", FGXL: "315", RA: "204", RAL: "205", RAXL: "206", HP: "104" }[sap];
+        if (sk) komet = on + sek + son + "." + sk + "." + boy;
+      }
+      var setler = tip === "e" ? (SETS[sek] || []) : [];
+      st("#kd-frez-satir{border:1px solid #e8e3d8;border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:#fdfaf3;margin:12px 0;font-size:14.5px}#kd-frez-satir div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#kd-frez-satir .e{background:#f3ecdf;border-radius:7px;padding:2px 9px;font-weight:800}#kd-frez-satir a{color:#9a7623!important;font-weight:800}");
+      var el = document.createElement("div"); el.id = "kd-frez-satir";
+      el.innerHTML = "<div>Frank kodu <span class=e>" + esc(frank) + "</span>" + (komet ? " · Komet karşılığı <span class=e>" + esc(komet) + "</span>" : "") + (tip === "e" && SIRA[sek] ? " · Katalog sıra no " + esc(SIRA[sek]) : "") + "</div>"
+        + (setler.length ? "<div>Bu frez şu setlerde var: " + setler.map(function (s) { return '<a href="/urun/' + esc(s[1]) + '">' + esc(s[0]) + "</a>"; }).join(", ") + "</div>" : "")
+        + '<div><a href="/sayfa/frez-bulucu#kod=' + encodeURIComponent((tip === "k" ? "C." : "") + sek + (boy ? " " + boy : "")) + '">Diğer çap ve grenler → Frez Bulucu</a></div>';
+      fiyat.parentNode.insertBefore(el, fiyat.nextSibling);
+    }).catch(function () {});
+  }
+
+  function sepet() {
+    if (Y.indexOf("/sepet") !== 0 || document.getElementById("kd-sepet-liste")) return;
+    var c = document.getElementById("cart-container"); if (!c) return;
+    st("#kd-sepet-liste{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fdf6e6;border:1px solid #f0e3c4;border-radius:12px;padding:12px 14px;margin:16px 0}#kd-sepet-liste p{margin:0;flex:1;font-size:14.5px;min-width:220px}#kd-sepet-liste b{display:block;font-size:15.5px}#kd-sepet-liste a{background:#c9a24b;color:#2b2724!important;font-weight:800;border-radius:9px;padding:8px 14px;text-decoration:none;font-size:14px}");
+    var d = document.createElement("div"); d.id = "kd-sepet-liste";
+    d.innerHTML = "<p><b>Elinizde uzun bir sipariş listesi mi var?</b>Listenizi yapıştırın ya da Excel/fotoğraf olarak yükleyin, ürünleri bulup tek seferde fiyatlandıralım.</p><a href=\"/sayfa/fiyat-listemi-hazirla\">Fiyat Listemi Hazırla</a>";
+    c.appendChild(d);
+  }
+
+  function klinik() {
+    if (!document.getElementById("kd-klinik-paketi") || window.__kdKlinikYuk) return; window.__kdKlinikYuk = 1;
+    var s = document.createElement("script"); s.src = APP + "/klinik/kd-klinik.js?v=" + Math.floor(Date.now() / 36e5); s.defer = true; document.head.appendChild(s);
+  }
+
+  function basla() { [anasayfa, frezKategori, frezUrun, sepet, klinik].forEach(function (f) { try { f(); } catch (e) {} }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
 })();
