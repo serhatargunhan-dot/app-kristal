@@ -1083,6 +1083,7 @@
   var IK = {
     frez: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b08a35" stroke-width="2"><path d="M12 2v6M9 8h6l-1 6h-4z"/><path d="M12 14v8"/></svg>',
     liste: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b08a35" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    tekrar: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b08a35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>',
     klinik: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b08a35" stroke-width="2" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12z"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/></svg>'
   };
 
@@ -1096,9 +1097,11 @@
       + "#kd-araclar-band .cc{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none}#kd-araclar-band .cc::-webkit-scrollbar{display:none}"
       + "#kd-araclar-band a{display:flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;color:#2b2724!important;background:#f7f2e7;border:1px solid #efe4cb;border-radius:999px;padding:7px 13px 7px 9px;font-size:13.5px;font-weight:700}"
       + "#kd-araclar-band a svg{flex:none;width:18px;height:18px}#kd-araclar-band a small{font-weight:500;color:#7a6f60;font-size:12.5px}"
+      + "#kd-araclar-band a.yeni{background:#2b2724;color:#fff!important;border-color:#2b2724}#kd-araclar-band a.yeni small{color:#cfc6b8}#kd-araclar-band a.yeni i{font-style:normal;background:#c9a24b;color:#2b2724;border-radius:6px;padding:1px 5px;font-size:10.5px;font-weight:800}"
       + "@media(max-width:600px){#kd-araclar-band .bas,#kd-araclar-band a small{display:none}#kd-araclar-band .cc{gap:6px}#kd-araclar-band a{padding:7px 11px 7px 8px;font-size:13px}}");
     var s = document.createElement("div"); s.className = "mb-4 mb-md-5";
     s.innerHTML = '<div id="kd-araclar-band"><span class="bas">Hekim Araçları</span><div class="cc">'
+      + '<a href="/sayfa/tekrar-siparis" class="yeni"><i>YENİ</i>' + IK.tekrar + 'Tekrar Sipariş <small>· önceki siparişleriniz tek tıkla</small></a>'
       + '<a href="/sayfa/frez-bulucu">' + IK.frez + 'Frez Bulucu <small>· Komet kodundan Frank</small></a>'
       + '<a href="/sayfa/fiyat-listemi-hazirla">' + IK.liste + 'Fiyat Listem <small>· listeyi tek seferde fiyatla</small></a>'
       + '<a href="/sayfa/klinik-paketi">' + IK.klinik + 'Kliniğini Kur <small>· tek teklifle kurulum</small></a></div></div>';
@@ -1155,6 +1158,10 @@
     c.appendChild(d);
   }
 
+  function tekrar() {
+    if (!document.getElementById("kd-tekrar-siparis") || window.__kdTekrarYuk) return; window.__kdTekrarYuk = 1;
+    var s = document.createElement("script"); s.src = APP + "/tekrar/kd-tekrar.js?v=" + Math.floor(Date.now() / 36e5); s.defer = true; document.head.appendChild(s);
+  }
   function klinik() {
     if (!document.getElementById("kd-klinik-paketi") || window.__kdKlinikYuk) return; window.__kdKlinikYuk = 1;
     var s = document.createElement("script"); s.src = APP + "/klinik/kd-klinik.js?v=" + Math.floor(Date.now() / 36e5); s.defer = true; document.head.appendChild(s);
@@ -1186,6 +1193,6 @@
   }
   var rn = 0, rt = setInterval(function () { try { rozetler(); } catch (e) {} if (++rn > 20) clearInterval(rt); }, 1500);
 
-  function basla() { [anasayfa, frezKategori, frezUrun, sepet, klinik, rozetler].forEach(function (f) { try { f(); } catch (e) {} }); }
+  function basla() { [anasayfa, frezKategori, frezUrun, sepet, klinik, tekrar, rozetler].forEach(function (f) { try { f(); } catch (e) {} }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
 })();
