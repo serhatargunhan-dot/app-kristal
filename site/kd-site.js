@@ -1088,14 +1088,14 @@
 
   function anasayfa() {
     if (Y !== "/" || document.getElementById("kd-araclar-band")) return;
-    var hedef = document.getElementById("kd-hediye-b"); hedef = hedef ? hedef.closest("section") || hedef : null;
-    if (!hedef) { var m = document.querySelector("main .container .row"); hedef = m && m.firstElementChild; }
+    var hedef = document.getElementById("kd-hediye-b");
+    if (!hedef) { var m = document.querySelector("main .container .row > section"); hedef = m && m.firstElementChild; }
     if (!hedef) return;
-    st("#kd-araclar-band{background:#2b2724;border-radius:16px;padding:22px;color:#f4efe6;margin:18px 0}#kd-araclar-band h3{margin:0 0 4px;font-size:22px;color:#fff;font-weight:800}#kd-araclar-band>p{margin:0 0 16px;color:#cfc6b8;font-size:15px}"
+    st("#kd-araclar-band{background:#2b2724;border-radius:16px;padding:22px;color:#f4efe6;margin:0}#kd-araclar-band h3{margin:0 0 4px;font-size:22px;color:#fff;font-weight:800}#kd-araclar-band>p{margin:0 0 16px;color:#cfc6b8;font-size:15px}"
       + "#kd-araclar-band .kk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:760px){#kd-araclar-band .kk{grid-template-columns:1fr}}"
       + "#kd-araclar-band .k{background:#352f2a;border:1px solid #4a423a;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}#kd-araclar-band .ik{width:42px;height:42px;border-radius:10px;background:rgba(201,162,75,.15);display:flex;align-items:center;justify-content:center}"
       + "#kd-araclar-band h4{margin:0;font-size:17px;color:#fff;font-weight:800}#kd-araclar-band .k p{margin:0;color:#cfc6b8;font-size:14px;flex:1}#kd-araclar-band .k a{align-self:flex-start;background:#c9a24b;color:#2b2724!important;font-weight:800;border-radius:9px;padding:8px 14px;text-decoration:none;font-size:14px}");
-    var s = document.createElement("section"); s.className = "col-12";
+    var s = document.createElement("div"); s.className = "mb-4 mb-md-5";
     s.innerHTML = '<div id="kd-araclar-band"><h3>Hekim Araçları</h3><p>Siparişinizi hızlandıran, yalnızca Kristal’de olan araçlar.</p><div class="kk">'
       + '<div class="k"><span class="ik">' + IK.frez + '</span><h4>Frez Bulucu</h4><p>Komet ya da Meisinger kodunu yazın, Frank Dental karşılığını bulun.</p><a href="/sayfa/frez-bulucu">Kodu yaz</a></div>'
       + '<div class="k"><span class="ik">' + IK.liste + '</span><h4>Fiyat Listemi Hazırla</h4><p>Ürün listenizi yapıştırın ya da yükleyin, tek seferde fiyatlandıralım.</p><a href="/sayfa/fiyat-listemi-hazirla">Listeyi yükle</a></div>'
