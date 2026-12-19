@@ -279,6 +279,13 @@
       + "#kdu .kur .rz{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#kdu .kur .rz span{border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}#kdu .kur .rz .u{border:1.5px solid #1f9d4c;color:#17632f;background:#fff}#kdu .kur .rz .t{background:#ece7ff;color:#5b3fc4}"
       + "#kdu .kur .dg{margin-left:auto;background:none;border:0;font:inherit;font-size:12.5px;font-weight:800;color:#17632f;text-decoration:underline;cursor:pointer;white-space:nowrap}"
       + "#kdu .ks{margin-top:12px}#kdu .ks p{font-weight:800;margin:0 0 8px;font-size:14px}#kdu .ks button{display:block;width:100%;text-align:left;border:1px solid #e3dccf;background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:8px;font:inherit;cursor:pointer}#kdu .ks button:hover{border-color:#1f9d4c;background:#f6fdf9}#kdu .ks b{display:block;font-size:14px}#kdu .ks small{color:#7a7166;font-size:12px}"
+      + "#kdu .yol{background:#f7fbf8;border:1px solid #cfe9d8;border-radius:12px;padding:12px 13px;margin-top:12px}#kdu .yol>b{display:block;font-size:14.5px}#kdu .yol>span{display:block;font-size:13px;color:var(--g);margin:2px 0 8px}"
+      + "#kdu .ara{display:flex;gap:8px}#kdu .ara input{flex:1;min-width:0;height:44px;border:1px solid #d6cdbd;border-radius:10px;padding:0 12px;font:inherit;font-size:15px;background:#fff}#kdu .ara button{flex:none;border:0;border-radius:10px;background:#1f9d4c;color:#fff;font:inherit;font-weight:900;padding:0 18px;cursor:pointer}#kdu .ara button:disabled{opacity:.6}"
+      + "#kdu .yol .ks{margin-top:10px}#kdu .yol .m{margin-top:8px}"
+      + "#kdu .ya{display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:#8a8278;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}#kdu .ya:before,#kdu .ya:after{content:'';flex:1;height:1px;background:#e7dfd0}"
+      + "#kdu .kam{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #d4c29a;border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:800;color:#6b5a33;cursor:pointer}@media(min-width:900px) and (hover:hover){#kdu .kam{display:none}}"
+      + "#kdu .edv{margin-top:8px;font-size:12.5px;color:#6d665e;line-height:1.5}#kdu .edv a{color:#8a6a22;font-weight:800}"
+      + "#kdu .wa{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:10px;border-radius:10px;background:#e9f9ef;border:1px solid #b6e6c7;color:#146c34;font-weight:800;font-size:14px;text-decoration:none}"
       + "#kdu .m.ok{background:#e9f7ee;border:1px solid #b9e2c6;color:#17632f;font-weight:800;display:flex;gap:10px;align-items:center}#kdu .tik{flex:none;width:24px;height:24px;border-radius:50%;background:#1f9d4c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}"
       + "#kdu,#kdm,#kdu-bekle{flex:0 0 100%;max-width:100%;width:100%}"
       + "#kdu-bekle{background:#fff;border:1px dashed #e3d3a8;border-radius:14px;padding:16px 18px;color:var(--g);font-size:14px;text-align:center;margin:0 0 20px}"
@@ -320,26 +327,48 @@
     var degerler = {};
     function g(k) { return x.esc(degerler[k] || ""); }
     function alan(k, et, tip, ek) { return '<label>' + et + '</label><input data-k="' + k + '" type="' + tip + '" value="' + g(k) + '"' + (ek || "") + ">"; }
+    var EDEVLET = "https://www.turkiye.gov.tr/yuksekogretim-mezun-belgesi-sorgulama";
+    var WA_YARDIM = WA + "?text=" + encodeURIComponent("Merhaba, kristaldisdeposu.com'a hekim olarak üye olmak istiyorum ama ÜTS doğrulamasında kaydım çıkmadı. Yardımcı olur musunuz?");
     function ciz(msjHtml) {
-      var og = t.mod === "ogrenci";
+      var og = t.mod === "ogrenci", hb = !og && t.belge; // hb: hekim, belge / klinik yolu
+      var dosyaAlani = '<div class="dosya" data-e="dosya">📎 <span>' + (t.dosya ? x.esc(t.dosya.name).slice(0, 50) : "Dosya seçin (PDF ya da fotoğraf, en fazla 5 MB)") + '</span></div>'
+        + '<button type="button" class="kam" data-e="kamera">📷 Fotoğrafını çek</button>';
       ki.innerHTML = '<div class="sek"><button type="button" data-m="hekim" class="' + (og ? "" : "on") + '">Diş hekimiyim</button><button type="button" data-m="ogrenci" class="' + (og ? "on" : "") + '">Öğrenciyim</button></div>'
-        + ((og || t.belge) ? alan("adsoyad", "Ad soyad", "text", ' autocomplete="name" maxlength="80" placeholder="Adınız ve soyadınız"') : "")
-        + ((og || t.belge) ? alan("email", "E-posta", "email", ' autocomplete="email" maxlength="120" placeholder="ornek@mail.com"') : "")
         + (!og && !t.belge
-            ? alan("no", "TC kimlik no / Vergi no", "text", ' inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 haneli TC ya da 10 haneli vergi no"')
-              + '<button type="button" class="ana" data-e="uts">Kaydımı Doğrula →</button>'
-              + '<button type="button" class="alt" data-e="belge">Numaram yok / ÜTS kaydım çıkmıyor → diploma ile doğrula</button>'
-            : '<label>' + (og ? "Öğrenci belgesi" : "Diploma, YÖK mezun belgesi ya da oda belgesi") + '</label><div class="dosya" data-e="dosya">📎 <span>' + (t.dosya ? x.esc(t.dosya.name).slice(0, 50) : "Dosya seçin (PDF ya da fotoğraf, en fazla 5 MB)") + '</span></div>'
-              + '<button type="button" class="ana" data-e="gonder">' + (og ? "Belgemi Gönder →" : "Belgemle Doğrula →") + '</button>'
-              + (og ? "" : '<button type="button" class="alt" data-e="numara">← TC / vergi numarasıyla doğrula</button>'))
-        + (msjHtml || "")
+          ? alan("no", "TC kimlik no / Vergi no", "text", ' inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 haneli TC ya da 10 haneli vergi no"')
+            + '<button type="button" class="ana" data-e="uts">Kaydımı Doğrula →</button>'
+            + '<button type="button" class="alt" data-e="belge">Numaram yok / ÜTS kaydım çıkmıyor → başka yolla doğrula</button>'
+            + (msjHtml || "")
+          : og
+          ? alan("adsoyad", "Ad soyad", "text", ' autocomplete="name" maxlength="80" placeholder="Adınız ve soyadınız"')
+            + alan("email", "E-posta", "email", ' autocomplete="email" maxlength="120" placeholder="ornek@mail.com"')
+            + '<label>Öğrenci belgesi</label>' + dosyaAlani
+            + '<button type="button" class="ana" data-e="gonder">Belgemi Gönder →</button>'
+            + (msjHtml || "")
+          // Hekim, ÜTS'de bulunamadı: 1) klinik adıyla ara 2) belgeyle doğrula 3) belgesiz kayıt 4) WhatsApp
+          : (msjHtml || "")
+            + '<div class="yol"><b>🏥 Bir klinikte mi çalışıyorsunuz?</b><span>Çalıştığınız kliniğin vergi numarasıyla doğrulayın. Numara kliniğin kaşesinde ve faturalarında yazar; bilmiyorsanız klinikten öğrenebilirsiniz.</span>'
+            + '<div class="ara"><input data-k="klinik" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Kliniğin 10 haneli vergi numarası" value="' + g("klinik") + '"><button type="button" data-e="klinik">Doğrula</button></div>'
+            + (t.klinikHtml || "") + '</div>'
+            + '<div class="ya"><span>ya da belgenizle doğrulayın</span></div>'
+            + alan("adsoyad", "Ad soyad", "text", ' autocomplete="name" maxlength="80" placeholder="Adınız ve soyadınız"')
+            + alan("email", "E-posta", "email", ' autocomplete="email" maxlength="120" placeholder="ornek@mail.com"')
+            + '<label>Diploma, YÖK mezun belgesi, not dökümü ya da oda belgesi</label>' + dosyaAlani
+            + '<div class="edv">Belgeniz yanınızda değil mi? <a href="' + EDEVLET + '" target="_blank" rel="noopener">e-Devlet\'ten YÖK Mezun Belgesi\'ni</a> 1 dakikada PDF olarak indirebilirsiniz.</div>'
+            + '<button type="button" class="ana" data-e="gonder">Belgemle Doğrula →</button>'
+            + '<button type="button" class="alt" data-e="belgesiz">Belgem şu an yok → kaydımı oluşturun, ekibiniz doğrulasın</button>'
+            + '<a class="wa" href="' + WA_YARDIM + '" target="_blank" rel="noopener">🟢 WhatsApp\'tan yazın, üyeliğinizi birlikte açalım</a>'
+            + '<button type="button" class="alt" data-e="numara">← TC / vergi numarasıyla doğrula</button>')
         + '<button type="button" class="asis" data-e="asistan">💬 <u>Asistanla üye ol</u></button>'
         + '<div class="ipucu">🔒 Bilgileriniz yalnızca mesleki doğrulama ve mevzuat gereği ÜTS bildirimleri için kullanılır. <a href="/sayfa/kisisel-veriler-politikasi" target="_blank">Kişisel Verilerin Korunması</a></div>';
     }
     var gizliDosya = document.createElement("input"); gizliDosya.type = "file"; gizliDosya.accept = "application/pdf,image/*"; gizliDosya.hidden = true; p.appendChild(gizliDosya);
-    gizliDosya.addEventListener("change", function () { var f = gizliDosya.files && gizliDosya.files[0]; gizliDosya.value = ""; if (f) { t.dosya = f; var sp = ki.querySelector(".dosya span"); if (sp) sp.textContent = f.name.slice(0, 50); } });
-    ki.addEventListener("input", function (e) { var k = e.target.dataset && e.target.dataset.k; if (!k) return; if (k === "no") e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11); degerler[k] = e.target.value; });
-    ki.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); var a = ki.querySelector(".ana"); if (a) a.click(); } });
+    var kamera = document.createElement("input"); kamera.type = "file"; kamera.accept = "image/*"; kamera.setAttribute("capture", "environment"); kamera.hidden = true; p.appendChild(kamera);
+    [gizliDosya, kamera].forEach(function (inp) {
+      inp.addEventListener("change", function () { var f = inp.files && inp.files[0]; inp.value = ""; if (f) { t.dosya = f; var sp = ki.querySelector(".dosya span"); if (sp) sp.textContent = (inp === kamera ? "📷 Fotoğraf çekildi" : f.name).slice(0, 50); } });
+    });
+    ki.addEventListener("input", function (e) { var k = e.target.dataset && e.target.dataset.k; if (!k) return; if (k === "klinik") e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10); if (k === "no") e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11); degerler[k] = e.target.value; });
+    ki.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); var a = e.target.dataset.k === "klinik" ? ki.querySelector('[data-e="klinik"]') : ki.querySelector(".ana"); if (a) a.click(); } });
     function uyar(tur, html) { var m = ki.querySelector(".m"); if (!m) { m = document.createElement("div"); var a = ki.querySelector(".ipucu"); ki.insertBefore(m, a); } m.className = "m " + tur; m.innerHTML = html; }
     function temel(adGerekli) {
       var a = (degerler.adsoyad || "").trim(), c = (degerler.cep || "").replace(/\D/g, "").replace(/^90/, "").replace(/^0/, ""), e = (degerler.email || "").trim().toLowerCase();
@@ -372,10 +401,39 @@
       if (cell && b.cep) cell.value = "+90 (" + b.cep.slice(0, 3) + ") " + b.cep.slice(3, 6) + " " + b.cep.slice(6, 8) + " " + b.cep.slice(8);
       [ad, soy, em, cell].forEach(function (el) { if (el) el.dispatchEvent(new Event("input", { bubbles: true })); });
       x.secim(); var ic = x.kutu || fm.querySelector(".kdk"); if (ic) ic.innerHTML = ""; x.tamamla(kod, ek, b.bag);
-      x.msj("ok", "✓ Kaydınız başarıyla doğrulandı (" + x.esc(kod) + "). " + (b.email ? "Şifrenizi belirleyip" : "Eksik bilgilerinizi (e-posta, cep telefonu, şifre) yazıp") + " Kaydet'e basın.");
+      var dog = /doğrulandı/.test(ek || "");
+      x.msj(dog ? "ok" : "bilgi", (dog ? "✓ Kaydınız başarıyla doğrulandı (" : "Kaydınız alındı (") + x.esc(kod) + "). " + (b.email ? "Şifrenizi belirleyip" : "Eksik bilgilerinizi (e-posta, cep telefonu, şifre) yazıp") + " Kaydet'e basın." + (dog ? "" : " Ekibimiz kontrol ettikten sonra üyeliğiniz açılır."));
       kapGizli.forEach(function (c) { c.style.display = ""; }); formBas.style.display = ""; bekle.style.display = "none";
       var sf = ["firstname", "surname", "email", "cell", "s_pass"].map(function (n) { return fm.querySelector('[name="' + n + '"]'); }).filter(function (el) { return el && !el.value; })[0] || fm.querySelector('[name="s_pass"]');
       setTimeout(function () { kap.scrollIntoView({ behavior: "smooth", block: "start" }); if (sf) sf.focus({ preventScroll: true }); }, 400);
+    }
+    // ÜTS doğrulandı (numarayla ya da klinik adıyla): kurum kartı, gerekirse kurum seçimi, sonra form
+    function basari(j, bb) {
+      var ks = (j.kurumlar && j.kurumlar.length) ? j.kurumlar : (j.kurum ? [{ krn: j.krn || "", ad: j.kurum }] : []);
+      var rozet = j.rozet || (j.tipi === "vkn" ? "Kurumsal" : "Muayenehane");
+      var kurumKart = function (k, degistir) {
+        return '<div class="kur"><span class="tik">✓</span><div><b>' + x.esc(k.ad) + '</b>' + (k.krn ? '<small>ÜTS No: ' + x.esc(k.krn) + '</small>' : '')
+          + '<div class="rz"><span class="u">ÜTS Doğrulandı 🔒</span><span class="t">' + rozet + '</span></div></div>' + (degistir ? '<button type="button" class="dg" data-e="kdeg">değiştir</button>' : '') + '</div>';
+      };
+      var kilit = function () { ki.querySelectorAll("input,button:not(.asis):not(.dg):not([data-krn])").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.classList.contains("ana")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none"; };
+      var bitir = function (k) {
+        ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div>' + (k ? kurumKart(k, ks.length > 1) : "")); kilit();
+        if (j.rozet === "Klinik") { var ni = ki.querySelector('[data-k="no"]'); if (ni) { ni.style.display = "none"; if (ni.previousElementSibling) ni.previousElementSibling.style.display = "none"; } }
+        var ua = k ? utsAdi(k.ad) : ""; if (ua) bb.ad = ua; bb.bag = j.bag || "";
+        if (!t.formAcik) { t.formAcik = true; formuAc(bb, j.kod, "ÜTS doğrulandı" + (k ? " – " + k.ad + (k.krn ? " (ÜTS No " + k.krn + ")" : "") : ""), "hekim"); }
+        else { if (ua) { var pr2 = ua.split(" "), f1 = fm.querySelector('[name="firstname"]'), f2 = fm.querySelector('[name="surname"]'); if (f1) f1.value = pr2.slice(0, -1).join(" "); if (f2) f2.value = pr2[pr2.length - 1]; } var dp = fm.querySelector('[name="custom_form_field_7"]'); if (dp && k) dp.value = j.kod + " ÜTS doğrulandı – " + k.ad + (k.krn ? " (ÜTS No " + k.krn + ")" : ""); }
+      };
+      var secim = function () {
+        ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div><div class="ks"><p>Bu numaraya bağlı birden fazla ÜTS kaydı bulundu — kurumunuzu seçin</p>'
+          + ks.map(function (k) { return '<button type="button" data-krn="' + x.esc(k.krn) + '"><b>' + x.esc(k.ad) + '</b><small>ÜTS No: ' + x.esc(k.krn) + '</small></button>'; }).join("") + '</div>'); kilit();
+      };
+      t.kurumSec = function (krn) {
+        var k = ks.filter(function (z) { return z.krn === krn; })[0]; if (!k) return;
+        fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify({ islem: "kurum_onay", kod: j.kod, krn: krn, bag: j.bag || "" }) }).catch(function () {});
+        bitir(k);
+      };
+      t.kurumDegistir = secim;
+      if (ks.length > 1) secim(); else bitir(ks[0] || null);
     }
     ki.addEventListener("click", function (e) {
       var b = e.target.closest("button,[data-e]"); if (!b) return;
@@ -386,40 +444,38 @@
       if (b.dataset.krn && t.kurumSec) { t.kurumSec(b.dataset.krn); return; }
       if (ey === "kdeg" && t.kurumDegistir) { t.kurumDegistir(); return; }
       if (ey === "dosya") { gizliDosya.click(); return; }
-      if (ey === "asistan") { if (window.kdUyelikBaslat) window.kdUyelikBaslat(true); else if (window.kdAsistanAc) window.kdAsistanAc(); else location.href = "https://wa.me/905340867700"; return; }
+      if (ey === "kamera") { kamera.click(); return; }
+      if (ey === "klinik") {
+        var kv = (degerler.klinik || "").replace(/\D/g, "");
+        if (kv.length !== 10) { t.klinikHtml = '<div class="m no">Kliniğin 10 haneli vergi numarasını yazın.</div>'; ciz(); return; }
+        istek({ islem: "uts", no: kv }, b).then(function (j) {
+          if (j && j.ok && j.kod) { t.belge = false; t.klinikHtml = ""; degerler.no = kv; basari(j, { ad: "", cep: "", email: "" }); return; }
+          t.klinikHtml = '<div class="m no">' + (j && j.firma ? "Bu numara bir firma / depo kaydı; kliniğin vergi numarasını yazın."
+            : j && j.sonuc ? "Bu vergi numarasıyla ÜTS'de aktif bir klinik bulunamadı. Numarayı kontrol edin ya da aşağıdan belgenizle devam edin."
+            : x.esc((j && (j.mesaj || j.error)) || "Doğrulanamadı.")) + '</div>';
+          ciz(); var yo = ki.querySelector(".yol"); if (yo) yo.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        return;
+      }
       var bb = temel(ey !== "uts"); if (!bb) return;
       if (ey === "uts") {
         var no = (degerler.no || "").replace(/\D/g, "");
         if (no.length !== 10 && no.length !== 11) { uyar("no", "11 haneli TC kimlik no ya da 10 haneli vergi no yazın."); return; }
         istek({ islem: "uts", no: no }, b).then(function (j) {
-          if (j && j.ok && j.kod) {
-            var ks = (j.kurumlar && j.kurumlar.length) ? j.kurumlar : (j.kurum ? [{ krn: j.krn || "", ad: j.kurum }] : []);
-            var rozet = j.tipi === "vkn" ? "Kurumsal" : "Muayenehane";
-            var kurumKart = function (k, degistir) {
-              return '<div class="kur"><span class="tik">✓</span><div><b>' + x.esc(k.ad) + '</b>' + (k.krn ? '<small>ÜTS No: ' + x.esc(k.krn) + '</small>' : '')
-                + '<div class="rz"><span class="u">ÜTS Doğrulandı 🔒</span><span class="t">' + rozet + '</span></div></div>' + (degistir ? '<button type="button" class="dg" data-e="kdeg">değiştir</button>' : '') + '</div>';
-            };
-            var kilit = function () { ki.querySelectorAll("input,button:not(.asis):not(.dg):not([data-krn])").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.classList.contains("ana")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none"; };
-            var bitir = function (k) {
-              ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div>' + (k ? kurumKart(k, ks.length > 1) : "")); kilit();
-              var ua = k ? utsAdi(k.ad) : ""; if (ua) bb.ad = ua; bb.bag = j.bag || "";
-              if (!t.formAcik) { t.formAcik = true; formuAc(bb, j.kod, "ÜTS doğrulandı" + (k ? " – " + k.ad + (k.krn ? " (ÜTS No " + k.krn + ")" : "") : ""), "hekim"); }
-              else { if (ua) { var pr2 = ua.split(" "), f1 = fm.querySelector('[name="firstname"]'), f2 = fm.querySelector('[name="surname"]'); if (f1) f1.value = pr2.slice(0, -1).join(" "); if (f2) f2.value = pr2[pr2.length - 1]; } var dp = fm.querySelector('[name="custom_form_field_7"]'); if (dp && k) dp.value = j.kod + " ÜTS doğrulandı – " + k.ad + (k.krn ? " (ÜTS No " + k.krn + ")" : ""); }
-            };
-            var secim = function () {
-              ciz('<div class="m ok"><span class="tik">✓</span>Kaydınız başarıyla doğrulandı</div><div class="ks"><p>Bu numaraya bağlı birden fazla ÜTS kaydı bulundu — kurumunuzu seçin</p>'
-                + ks.map(function (k) { return '<button type="button" data-krn="' + x.esc(k.krn) + '"><b>' + x.esc(k.ad) + '</b><small>ÜTS No: ' + x.esc(k.krn) + '</small></button>'; }).join("") + '</div>'); kilit();
-            };
-            t.kurumSec = function (krn) {
-              var k = ks.filter(function (z) { return z.krn === krn; })[0]; if (!k) return;
-              fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify({ islem: "kurum_onay", kod: j.kod, krn: krn, bag: j.bag || "" }) }).catch(function () {});
-              bitir(k);
-            };
-            t.kurumDegistir = secim;
-            if (ks.length > 1) secim(); else bitir(ks[0] || null);
-          } else if (j && j.firma) { ciz('<div class="m red" role="alert"><span class="ik">!</span>Bu numara ÜTS\'de bir firma / depo kaydı olarak görünüyor. Üyelik yalnızca diş hekimleri ve diş hekimliği öğrencileri içindir.</div>'); }
-          else if (j && j.sonuc) { t.belge = true; ciz('<div class="m red" role="alert"><span class="ik">!</span>Kaydınız doğrulanamadı. Belge ile devam edelim.</div>'); }
+          if (j && j.ok && j.kod) basari(j, bb); else if (j && j.firma) { ciz('<div class="m red" role="alert"><span class="ik">!</span>Bu numara ÜTS\'de bir firma / depo kaydı olarak görünüyor. Üyelik yalnızca diş hekimleri ve diş hekimliği öğrencileri içindir.</div>'); }
+          else if (j && j.sonuc) { t.belge = true; ciz('<div class="m red" role="alert"><span class="ik">!</span>Kaydınız ÜTS\'de bulunamadı. Aşağıdaki yollardan biriyle devam edin.</div>'); }
           else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Doğrulanamadı.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
+        });
+        return;
+      }
+      if (ey === "belgesiz") {
+        istek({ islem: "belgesiz", email: bb.email, ad: bb.ad }, b).then(function (j) {
+          if (j && j.ok && j.kod) {
+            ciz('<div class="m bilgi">Kaydınız alındı. Formu tamamlayıp Kaydet\'e basın; ekibimiz sizi doğruladıktan sonra üyeliğiniz açılır. Belgenizi sonradan <a href="' + WA_YARDIM + '" target="_blank" rel="noopener">WhatsApp\'tan</a> da gönderebilirsiniz.</div>');
+            ki.querySelectorAll("input,button:not(.asis)").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.classList.contains("ana") || el.classList.contains("kam")) el.style.display = "none"; });
+            ki.querySelectorAll(".sek,.yol,.ya,label,input,.dosya,.kam,.edv").forEach(function (el) { el.style.display = "none"; });
+            formuAc(bb, j.kod, "belgesiz kayıt (ekip doğrulayacak)", "hekim");
+          } else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Kayıt oluşturulamadı.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
         });
         return;
       }
@@ -435,7 +491,7 @@
               ciz(j.dogrulandi ? '<div class="m ok"><span class="tik">✓</span>Belgeniz kontrol edildi, kaydınız doğrulandı</div>'
                 : '<div class="m bilgi">Belgeniz alındı. Formu tamamlayın; belgeniz ekibimizce kontrol edildikten sonra üyeliğiniz açılır.</div>');
               ki.querySelectorAll("input,button:not(.asis)").forEach(function (el) { el.disabled = true; if (el.classList.contains("alt") || el.parentNode.classList.contains("sek")) el.style.display = "none"; }); var sk = ki.querySelector(".sek"); if (sk) sk.style.display = "none";
-              formuAc(bb, j.kod, "belge yüklendi", tur);
+              formuAc(bb, j.kod, j.dogrulandi ? "belge doğrulandı" : "belge yüklendi", tur);
             } else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Belge gönderilemedi.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
           });
         };
@@ -706,6 +762,12 @@
             + '<button type="button" data-s="giris">🔑 Zaten üyeyim<small>Giriş sayfasına git</small></button>'
             + '<button type="button" data-s="soru">💬 Bir sorum var<small>Aşağıya yazın, yanıtlayayım</small></button></div></div>';
         case "uts":
+          if (s.klinik) return '<div class="kds"><h4>1/2 · Kliniğin vergi numarası</h4>'
+            + '<p>Çalıştığınız <b>kliniğin 10 haneli vergi numarasını</b> yazın; ÜTS kaydından anında kontrol edelim. Numara kliniğin kaşesinde ve faturalarında yazar, bilmiyorsanız klinikten öğrenebilirsiniz.</p>'
+            + alan("email", "E-posta adresiniz", "email", ' autocomplete="email" maxlength="120"')
+            + alan("no", "Kliniğin vergi numarası", "text", ' inputmode="numeric" maxlength="10" autocomplete="off"')
+            + '<div class="uy"></div><button type="button" class="ana" data-e="uts">Doğrula</button>'
+            + '<button type="button" class="alt" data-e="belgeye">Klinikte çalışmıyorum / numarayı bilmiyorum → diploma ile devam et</button></div>';
           return '<div class="kds"><h4>1/2 · Mesleki doğrulama</h4>'
             + '<p>Kendi <b>TC kimlik numaranızı</b> (muayenehane sahibiyseniz) ya da çalıştığınız <b>kliniğin vergi numarasını</b> yazın. ÜTS (Ürün Takip Sistemi) kaydından anında kontrol ediyoruz. Numaranız mevzuat gereği ÜTS satış bildirimleri için üyelik kaydınıza işlenir.</p>'
             + alan("email", "E-posta adresiniz", "email", ' autocomplete="email" maxlength="120"')
@@ -777,7 +839,7 @@
         kilitle(false);
         if (j.ok && j.kod) {
           taslak.utsNo = no; taslak.no = "";
-          if (no.length === 10) { taslak.kurumsal = true; taslak.kvkn = no; if (j.kurum && !taslak.kunvan) taslak.kunvan = j.kurum; }
+          if (no.length === 10 && !sh().klinik) { taslak.kurumsal = true; taslak.kvkn = no; if (j.kurum && !taslak.kunvan) taslak.kunvan = j.kurum; }
           yerel("assistant", "Kaydınız başarıyla doğrulandı", true);
           var ks = (j.kurumlar && j.kurumlar.length) ? j.kurumlar : (j.kurum ? [{ krn: j.krn || "", ad: j.kurum }] : []);
           var rz = j.tipi === "vkn" ? "Kurumsal" : "Muayenehane";
@@ -785,6 +847,11 @@
           else adim("bilgi", { email: e, kod: j.kod, dogrulandi: true, kurum: ks[0] || null, rozet: rz });
         } else if (j.firma) {
           uyari("Bu numara ÜTS'de bir firma / depo kaydı olarak görünüyor. Üyelik yalnızca diş hekimleri ve diş hekimliği öğrencileri içindir.");
+        } else if (j.sonuc && no.length === 11 && !sh().klinik) {
+          // TC ile bulunamadı: önce çalıştığı kliniğin vergi numarasını soralım
+          taslak.no = "";
+          yerel("assistant", "TC numaranızla ÜTS'de kayıt bulunamadı. Bir klinikte çalışıyorsanız kliniğin vergi numarasıyla doğrulayalım.");
+          adim("uts", { klinik: true });
         } else if (j.sonuc) {
           // ÜTS'de bulunamadı / uygun değil: belge adımına geç (e-posta taşınır)
           taslak.no = "";
@@ -889,7 +956,7 @@
       var ey = t.dataset.e;
       if (ey === "uts") utsDogrula();
       else if (ey === "belgeye") { yerel("user", "ÜTS numaramı bilmiyorum"); yerel("assistant", "Sorun değil, diploma, YÖK mezun belgesi ya da oda belgenizle devam edelim."); adim("belge", { tur: "hekim_belge" }); }
-      else if (ey === "utsye") adim("uts", { tur: "uts" });
+      else if (ey === "utsye") adim("uts", { tur: "uts", klinik: false });
       else if (ey === "dosya") gizliDosya.click();
       else if (ey === "belge") belgeGonder();
       else if (ey === "kayit") kayitOl();
