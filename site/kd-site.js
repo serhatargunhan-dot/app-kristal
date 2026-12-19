@@ -1171,6 +1171,7 @@
       document.querySelectorAll('a.showcase-label-container[href$="/urun/' + slug + '"]').forEach(function (a) {
         if (a.querySelector(".kd-promo-js")) return;
         var b = a.querySelector(".showcase-badges"); if (!b) { b = document.createElement("div"); b.className = "showcase-badges"; a.appendChild(b); }
+        b.querySelectorAll(".kd-promo").forEach(function (e) { if (/TAKS/i.test(e.textContent)) e.remove(); });
         b.insertAdjacentHTML("afterbegin", rozetHtml(ROZET[slug]));
       });
       if (Y === "/urun/" + slug && !document.getElementById("kd-promo-detay")) {
