@@ -1081,9 +1081,9 @@
   function st(css) { var s = document.createElement("style"); s.textContent = css; document.head.appendChild(s); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var IK = {
-    frez: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="2"><path d="M12 2v6M9 8h6l-1 6h-4z"/><path d="M12 14v8"/></svg>',
-    liste: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
-    klinik: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c9a24b" stroke-width="2" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12z"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/></svg>'
+    frez: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b08a35" stroke-width="2"><path d="M12 2v6M9 8h6l-1 6h-4z"/><path d="M12 14v8"/></svg>',
+    liste: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b08a35" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    klinik: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b08a35" stroke-width="2" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12z"/><path d="M10 21v-6h4v6M12 8v4M10 10h4"/></svg>'
   };
 
   function anasayfa() {
@@ -1091,15 +1091,17 @@
     var hedef = document.getElementById("kd-hediye-b");
     if (!hedef) { var m = document.querySelector("main .container .row > section"); hedef = m && m.firstElementChild; }
     if (!hedef) return;
-    st("#kd-araclar-band{background:#2b2724;border-radius:16px;padding:22px;color:#f4efe6;margin:0}#kd-araclar-band h3{margin:0 0 4px;font-size:22px;color:#fff;font-weight:800}#kd-araclar-band>p{margin:0 0 16px;color:#cfc6b8;font-size:15px}"
-      + "#kd-araclar-band .kk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:760px){#kd-araclar-band .kk{grid-template-columns:1fr}}"
-      + "#kd-araclar-band .k{background:#352f2a;border:1px solid #4a423a;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}#kd-araclar-band .ik{width:42px;height:42px;border-radius:10px;background:rgba(201,162,75,.15);display:flex;align-items:center;justify-content:center}"
-      + "#kd-araclar-band h4{margin:0;font-size:17px;color:#fff;font-weight:800}#kd-araclar-band .k p{margin:0;color:#cfc6b8;font-size:14px;flex:1}#kd-araclar-band .k a{align-self:flex-start;background:#c9a24b;color:#2b2724!important;font-weight:800;border-radius:9px;padding:8px 14px;text-decoration:none;font-size:14px}");
+    st("#kd-araclar-band{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e8e3d8;border-radius:12px;padding:8px 10px}"
+      + "#kd-araclar-band .bas{font-size:13px;font-weight:800;color:#2b2724;white-space:nowrap;padding:0 4px}"
+      + "#kd-araclar-band .cc{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none}#kd-araclar-band .cc::-webkit-scrollbar{display:none}"
+      + "#kd-araclar-band a{display:flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;color:#2b2724!important;background:#f7f2e7;border:1px solid #efe4cb;border-radius:999px;padding:7px 13px 7px 9px;font-size:13.5px;font-weight:700}"
+      + "#kd-araclar-band a svg{flex:none;width:18px;height:18px}#kd-araclar-band a small{font-weight:500;color:#7a6f60;font-size:12.5px}"
+      + "@media(max-width:600px){#kd-araclar-band .bas,#kd-araclar-band a small{display:none}#kd-araclar-band .cc{gap:6px}#kd-araclar-band a{padding:7px 11px 7px 8px;font-size:13px}}");
     var s = document.createElement("div"); s.className = "mb-4 mb-md-5";
-    s.innerHTML = '<div id="kd-araclar-band"><h3>Hekim Araçları</h3><p>Siparişinizi hızlandıran, yalnızca Kristal’de olan araçlar.</p><div class="kk">'
-      + '<div class="k"><span class="ik">' + IK.frez + '</span><h4>Frez Bulucu</h4><p>Komet ya da Meisinger kodunu yazın, Frank Dental karşılığını bulun.</p><a href="/sayfa/frez-bulucu">Kodu yaz</a></div>'
-      + '<div class="k"><span class="ik">' + IK.liste + '</span><h4>Fiyat Listemi Hazırla</h4><p>Ürün listenizi yapıştırın ya da yükleyin, tek seferde fiyatlandıralım.</p><a href="/sayfa/fiyat-listemi-hazirla">Listeyi yükle</a></div>'
-      + '<div class="k"><span class="ik">' + IK.klinik + '</span><h4>Hazır Klinik Paketi</h4><p>Ünit, panoramik, otoklav, kompresör ve diğerleri: kliniğinizi tek teklifle kuralım.</p><a href="/sayfa/klinik-paketi">Paketi oluştur</a></div></div></div>';
+    s.innerHTML = '<div id="kd-araclar-band"><span class="bas">Hekim Araçları</span><div class="cc">'
+      + '<a href="/sayfa/frez-bulucu">' + IK.frez + 'Frez Bulucu <small>· Komet kodundan Frank</small></a>'
+      + '<a href="/sayfa/fiyat-listemi-hazirla">' + IK.liste + 'Fiyat Listem <small>· listeyi tek seferde fiyatla</small></a>'
+      + '<a href="/sayfa/klinik-paketi">' + IK.klinik + 'Klinik Paketi <small>· tek teklifle kurulum</small></a></div></div>';
     hedef.parentNode.insertBefore(s, hedef.nextSibling);
   }
 
