@@ -387,8 +387,12 @@
     function utsAdi(kurum) {
       var a = String(kurum || "").replace(/[.,()]/g, " ").replace(/\s+/g, " ").trim();
       if (!/muayenehane/i.test(a)) return "";
-      var at = ["muayenehanesi", "muayenehane", "özel", "ozel", "diş", "dis", "hekimi", "uzm", "uzman", "dr", "dt", "prof", "doç", "doc"];
-      var p = a.split(" ").filter(function (w) { return w && at.indexOf(w.toLocaleLowerCase("tr-TR")) < 0; });
+      // Baştaki unvanlar atlanır; ilk kurum kelimesinde (ÖZEL, AĞIZ, DİŞ, MUAYENEHANESİ…) isim biter
+      var unvan = ["uzm", "uzman", "dr", "dt", "prof", "doç", "doc", "diş", "dis", "hekimi"];
+      var son = ["muayenehanesi", "muayenehane", "özel", "ozel", "ağız", "agiz", "ve", "diş", "dis", "sağlığı", "sagligi", "hekimliği", "hekimligi", "polikliniği", "poliklinigi", "kliniği", "klinigi", "merkezi"];
+      var w = a.split(" "), i = 0, p = [];
+      while (i < w.length && unvan.indexOf(w[i].toLocaleLowerCase("tr-TR")) >= 0) i++;
+      for (; i < w.length && son.indexOf(w[i].toLocaleLowerCase("tr-TR")) < 0; i++) p.push(w[i]);
       if (p.length < 2 || p.length > 5) return "";
       return p.map(function (w) { return w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1).toLocaleLowerCase("tr-TR"); }).join(" ");
     }
