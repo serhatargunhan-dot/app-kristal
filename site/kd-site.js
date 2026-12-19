@@ -252,7 +252,7 @@
       + "#kdu h2{font-size:30px;line-height:1.15;margin:14px 0 8px;font-weight:900}#kdu h2 em{font-style:normal;color:var(--a)}"
       + "#kdu .gir{color:var(--g);font-size:15px;line-height:1.6;margin:0 0 18px}"
       + "#kdu .adim{display:flex;gap:14px;background:#fff;border:1px solid #efe6d3;border-radius:14px;padding:14px 16px;margin-bottom:10px}"
-      + "#kdu .no{flex:none;width:32px;height:32px;border-radius:50%;background:#f7ecd2;color:#8a6a22;font-weight:900;display:flex;align-items:center;justify-content:center}"
+      + "#kdu .adim .no{flex:none;width:32px;height:32px;border-radius:50%;background:#f7ecd2;color:#8a6a22;font-weight:900;display:flex;align-items:center;justify-content:center}"
       + "#kdu .adim b{display:block;font-size:15px;margin-bottom:2px}#kdu .adim span{font-size:13.5px;color:var(--g);line-height:1.5}"
       + "#kdu .not{margin-top:8px;background:#fff8e6;border:1px solid #f0dca8;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#7a5d1d}"
       + "#kdu .kart{background:#fff;border:1px solid #efe6d3;border-radius:18px;box-shadow:0 14px 40px rgba(60,45,20,.10);overflow:hidden}"
