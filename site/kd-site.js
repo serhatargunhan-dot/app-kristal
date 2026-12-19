@@ -798,7 +798,7 @@
             + alan("cep", "Cep telefonu", "tel", ' autocomplete="tel" placeholder="05xx xxx xx xx" maxlength="16"')
             + '<label>Şifre belirleyin</label><input data-p="a" type="password" autocomplete="new-password" maxlength="40">'
             + '<label>Şifre (tekrar)</label><input data-p="b" type="password" autocomplete="new-password" maxlength="40">'
-            + '<div class="ipucu">En az 6 karakter. Şifreniz bu sohbete yazılmaz, doğrudan üyeliğinize kaydedilir.</div>'
+            + '<div class="ipucu">6-16 karakter, en az bir harf ve bir rakam. Şifreniz bu sohbete yazılmaz, doğrudan üyeliğinize kaydedilir.</div>'
             + '<label class="onay"><input type="checkbox" data-c="kurumsal"' + (taslak.kurumsal ? " checked" : "") + '><span>Faturamı kurum / klinik adına istiyorum</span></label>'
             + (taslak.kurumsal ? '<div class="kdk">' + alan("kunvan", "Firma / klinik unvanı", "text", ' maxlength="200" autocomplete="organization"')
               + '<div class="iki"><div>' + alan("kvd", "Vergi dairesi", "text", ' maxlength="60"') + '</div><div>' + alan("kvkn", "Vergi no", "text", ' inputmode="numeric" maxlength="11"') + '</div></div>'
@@ -895,7 +895,7 @@
       var s = sh();
       if ((taslak.ad || "").trim().length < 2 || (taslak.soyad || "").trim().length < 2) return uyari("Adınızı ve soyadınızı yazın.");
       if (!/^0?5\d{9}$/.test((taslak.cep || "").replace(/\D/g, "").replace(/^90/, ""))) return uyari("Cep telefonunuzu 05xx xxx xx xx şeklinde yazın.");
-      if (sifre.a.length < 6) return uyari("Şifreniz en az 6 karakter olmalı.");
+      if (sifre.a.length < 6 || sifre.a.length > 16 || !/[a-z]/i.test(sifre.a) || !/\d/.test(sifre.a)) return uyari("Şifreniz 6-16 karakter olmalı, en az bir harf ve bir rakam içermeli.");
       if (sifre.a !== sifre.b) return uyari("İki şifre aynı değil.");
       var kurumsal = null;
       if (taslak.kurumsal) {
