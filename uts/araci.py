@@ -80,9 +80,40 @@ class H(BaseHTTPRequestHandler):
             return self.cevap(502, {"hata": "uts", "detay": type(e).__name__})
 
 
+H.timeout = 30  # bağlantı başına okuma/yazma zaman aşımı (ÜTS sorgusu en fazla 20 sn)
+
+
+class Sunucu(ThreadingHTTPServer):
+    """TLS el sıkışması her bağlantının kendi iş parçacığında ve zaman aşımıyla yapılır.
+
+    Eskiden dinleyen soket sarılıyordu: el sıkışma ana döngüde, zaman aşımısız yapılıyordu.
+    Bağlanıp hiçbir şey göndermeyen tek bir istemci (internet tarayıcıları, yarım kalan
+    bağlantılar) bütün aracı kilitliyordu. Aracı ÜTS'nin 'bağlantı kesildi' sorununun asıl sebebi buydu.
+    """
+    daemon_threads = True
+    request_queue_size = 64
+
+    def finish_request(self, request, client_address):
+        request.settimeout(10)
+        try:
+            tls = CTX.wrap_socket(request, server_side=True)
+        except Exception:
+            try:
+                request.close()
+            except Exception:
+                pass
+            return
+        try:
+            self.RequestHandlerClass(tls, client_address, self)
+        finally:
+            try:
+                tls.close()
+            except Exception:
+                pass
+
+
+CTX = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+
 if __name__ == "__main__":
-    s = ThreadingHTTPServer(("0.0.0.0", 8443), H)
-    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    ctx.load_cert_chain("/etc/kristal-uts/sertifika.pem", "/etc/kristal-uts/anahtar.pem")
-    s.socket = ctx.wrap_socket(s.socket, server_side=True)
-    s.serve_forever()
+    CTX.load_cert_chain("/etc/kristal-uts/sertifika.pem", "/etc/kristal-uts/anahtar.pem")
+    Sunucu(("0.0.0.0", 8443), H).serve_forever()
