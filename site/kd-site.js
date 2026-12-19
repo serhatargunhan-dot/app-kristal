@@ -1063,7 +1063,7 @@
     })();
     document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".toggle-bar")) setTimeout(function () { if (!document.getElementById("kd-frez-mob")) { var fm = document.getElementById("kd-fl-mob"); if (fm) { var d = document.createElement("div"); d.id = "kd-frez-mob"; d.innerHTML = '<a href="' + SAYFA + '">' + ETIKET.toLocaleUpperCase("tr") + "</a>"; fm.parentNode.insertBefore(d, fm.nextSibling); } } }, 300); }, true);
   }
-  function basla() { try { menu(); } catch (e) {} try { yukle(); } catch (e) {} }
+  function basla() { try { yukle(); } catch (e) {} } /* menü bağlantıları 20.12.2026 kaldırıldı: araçlar anasayfa şeridinde (Serhat) */
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
 })();
 
@@ -1160,6 +1160,8 @@
     var s = document.createElement("script"); s.src = APP + "/klinik/kd-klinik.js?v=" + Math.floor(Date.now() / 36e5); s.defer = true; document.head.appendChild(s);
   }
 
+  /* Üst menü ve mobil menüdeki "Fiyat Listemi Hazırla" bağlantıları gizlenir (20.12.2026, Serhat: hepsi anasayfada var) */
+  st(".menu-items .kd-fl-ust,#kd-fl-mob{display:none!important}");
   function basla() { [anasayfa, frezKategori, frezUrun, sepet, klinik].forEach(function (f) { try { f(); } catch (e) {} }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
 })();
