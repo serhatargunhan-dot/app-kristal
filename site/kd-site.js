@@ -1119,7 +1119,7 @@
   function frezUrun() {
     if (Y.indexOf("/urun/") !== 0 || document.getElementById("kd-frez-satir")) return;
     var h1 = (document.querySelector("h1") || {}).textContent || "";
-    if (!/frez/i.test(h1) || !/Frank/i.test(document.body.textContent.slice(0, 20000))) return;
+    if (!/frez/i.test(h1 + " " + Y)) return;
     var fiyat = document.querySelector(".product-price-container"); if (!fiyat) return;
     var slug = Y.replace(/^\/urun\//, "").replace(/\/$/, "");
     fetch(APP + "/frez/veri.json?v=20261220b").then(function (r) { return r.json(); }).then(function (d) {
