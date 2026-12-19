@@ -553,6 +553,10 @@
   var KAPI_SAYFA = window.kdAsistanMod === "kapi";
   var KAPI = KAPI_SAYFA || ![].slice.call(document.querySelectorAll("a")).some(function (a) { return /\/cikis(\b|$)/i.test(a.getAttribute("href") || "") || /^\s*çıkış\s*$/i.test(a.textContent || ""); });
   var KEY = KAPI ? "kd-asistan-kapi-v1" : "kd-asistan-v1";
+  // Üye hekime fiyat verebilmek için e-posta (temanın takip kodu; içerik sayfalarında anasayfadan okunur)
+  var _eposta = typeof window.kdUyeEposta === "string" && window.kdUyeEposta.indexOf("@") > 0 ? window.kdUyeEposta : "";
+  if (!_eposta && !KAPI) fetch("/", { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (h) { var m = h.match(/window\.kdUyeEposta\s*=\s*"([^"]*)"/); if (m && m[1].indexOf("@") > 0) _eposta = m[1]; }).catch(function () {});
+  function uyeEposta() { return _eposta || (typeof window.kdUyeEposta === "string" ? window.kdUyeEposta : ""); }
   var UYE_OL = "📝 Sohbetten üye ol";
   var ONERILER = KAPI ? [UYE_OL, "Nasıl üye olurum?", "Klinikte çalışıyorum, muayenehanem yok", "Öğrenciyim, üye olabilir miyim?", "Şifremi unuttum / giriş yapamıyorum"] : ["Apex bulucu entegre endomotor önerir misin?", "Biyoseramik kanal patları arasındaki farklar neler?", "Bulk fill kompozit mi, katmanlı kompozit mi?", "Sipariş ve kargo hakkında bilgi"];
 
@@ -668,7 +672,7 @@
     durum.mesajlar.push({ role: "user", content: metin.slice(0, 1500) });
     bekliyor = true; kaydet(); ciz();
     var gecmis = durum.mesajlar.filter(function (m) { return !m.hata && !m.yerel; }).slice(-16).map(function (m) { return { role: m.role, content: m.content }; });
-    fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(KAPI ? { messages: gecmis, sohbet: sohbetId(), mod: "kapi", sayfa: location.pathname } : { messages: gecmis, sohbet: sohbetId() }) })
+    fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(KAPI ? { messages: gecmis, sohbet: sohbetId(), mod: "kapi", sayfa: location.pathname } : { messages: gecmis, sohbet: sohbetId(), email: uyeEposta() }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         if (!x.ok || !x.j.cevap) throw new Error((x.j && x.j.error) || "Yanıt alınamadı.");
