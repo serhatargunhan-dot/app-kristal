@@ -1,4 +1,4 @@
-/* kd-site.js — kd-kayit.js + kd-asistan.js (kristal-app/site'tan derlenir) */
+/* kd-site.js — kd-kayit.js + kd-asistan.js + kd-frez-yukle.js (kristal-app/site'tan derlenir) */
 /* KD-KAYIT: /uye-ol sayfasında mesleki doğrulama adımı.
    Meslek "Diş Hekimiyim" -> TC kimlik no (muayenehane) ya da klinik vergi no ÜTS'den doğrulanır.
    ya da diploma / mezun belgesi yüklenir. Meslek "Öğrencisiyim" -> öğrenci belgesi yüklenir. Belgeleri yapay zeka okur.
@@ -1025,4 +1025,44 @@
         .then(function (r) { return r.json(); }).then(function (j) { goster(j && j.ad ? j.ad : ""); }).catch(function () { goster(""); });
     })();
   })();
+})();
+
+/* KD-FREZ-YUKLE: "Frez Bulucu" sayfası (/sayfa/frez-bulucu) için yükleyici ve menü bağlantısı.
+   Sayfada <div id="kd-frez-bulucu"> varsa app.kristaldisdeposu.com/frez/kd-frez.js yüklenir.
+   Üst menüye (Fiyat Listemi Hazırla'nın yanına) ve mobil menüye "Frez Bulucu" bağlantısı eklenir. */
+(function () {
+  var SAYFA = "/sayfa/frez-bulucu", ETIKET = "Frez Bulucu";
+  function yukle() {
+    if (!document.getElementById("kd-frez-bulucu") || window.__kdFrezYuk) return;
+    window.__kdFrezYuk = 1;
+    var s = document.createElement("script");
+    s.src = "https://app.kristaldisdeposu.com/frez/kd-frez.js?v=" + Math.floor(Date.now() / 36e5);
+    s.defer = true; document.head.appendChild(s);
+  }
+  function menu() {
+    if (document.getElementById("kd-frez-ust")) return;
+    var st = document.createElement("style");
+    st.textContent = "#kd-frez-ust a{color:#b8892d!important;font-weight:800}"
+      + "#kd-frez-mob{padding:0 12px 12px}#kd-frez-mob a{display:flex;justify-content:center;align-items:center;height:44px;border-radius:8px;border:2px solid #c9a24a;color:#9c7424!important;font-weight:800;font-size:14px;text-decoration:none;background:#fff}";
+    document.head.appendChild(st);
+    var ust = document.querySelector(".menu-items");
+    if (ust) {
+      var li = document.createElement("li"); li.id = "kd-frez-ust";
+      li.innerHTML = '<a href="' + SAYFA + '">' + ETIKET + "</a>";
+      var fl = ust.querySelector(".kd-fl-ust"); if (fl) ust.insertBefore(li, fl); else ust.appendChild(li);
+    }
+    var deneme = 0;
+    (function mobil() {
+      var fm = document.getElementById("kd-fl-mob");
+      if (fm && !document.getElementById("kd-frez-mob")) {
+        var d = document.createElement("div"); d.id = "kd-frez-mob";
+        d.innerHTML = '<a href="' + SAYFA + '">' + ETIKET.toLocaleUpperCase("tr") + "</a>";
+        fm.parentNode.insertBefore(d, fm.nextSibling);
+      }
+      if (!document.getElementById("kd-frez-mob") && ++deneme < 20) setTimeout(mobil, 500);
+    })();
+    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".toggle-bar")) setTimeout(function () { if (!document.getElementById("kd-frez-mob")) { var fm = document.getElementById("kd-fl-mob"); if (fm) { var d = document.createElement("div"); d.id = "kd-frez-mob"; d.innerHTML = '<a href="' + SAYFA + '">' + ETIKET.toLocaleUpperCase("tr") + "</a>"; fm.parentNode.insertBefore(d, fm.nextSibling); } } }, 300); }, true);
+  }
+  function basla() { try { menu(); } catch (e) {} try { yukle(); } catch (e) {} }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
 })();
