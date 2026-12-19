@@ -1101,7 +1101,7 @@
     s.innerHTML = '<div id="kd-araclar-band"><span class="bas">Hekim Araçları</span><div class="cc">'
       + '<a href="/sayfa/frez-bulucu">' + IK.frez + 'Frez Bulucu <small>· Komet kodundan Frank</small></a>'
       + '<a href="/sayfa/fiyat-listemi-hazirla">' + IK.liste + 'Fiyat Listem <small>· listeyi tek seferde fiyatla</small></a>'
-      + '<a href="/sayfa/klinik-paketi">' + IK.klinik + 'Klinik Paketi <small>· tek teklifle kurulum</small></a></div></div>';
+      + '<a href="/sayfa/klinik-paketi">' + IK.klinik + 'Kliniğini Kur <small>· tek teklifle kurulum</small></a></div></div>';
     hedef.parentNode.insertBefore(s, hedef.nextSibling);
   }
 

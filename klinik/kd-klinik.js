@@ -53,7 +53,7 @@
   function bul(k, re) { return re ? (C[k] || []).findIndex(function (x) { return re.test(x.ad); }) : -1; }
   function paketKur() { SEC = {}; SL.forEach(function (s) { var k = s[0], i = k === "komp" ? bul(k, BOYK[U]) : k === "asp" ? bul(k, BOYA[U]) : bul(k, P === "eko" ? s[2] : s[3]); if (P === "bos" && k !== "komp" && k !== "asp" && k !== "unit") i = -1; SEC[k] = i; }); }
 
-  kok.innerHTML = '<div class="kdk-ic"><div><h1>Hazır Klinik Paketi</h1><p>Kliniğinizi sitedeki cihazlardan kendiniz kurun; ünit sayınıza uygun kompresör ve aspiratörü biz önerelim.</p>'
+  kok.innerHTML = '<div class="kdk-ic"><div><h1>Kliniğini Kur</h1><p>Kliniğinizi sitedeki cihazlardan kendiniz kurun; ünit sayınıza uygun kompresör ve aspiratörü biz önerelim.</p>'
     + '<div class="kdk-adim">1. Kaç ünitlik klinik açıyorsunuz?</div><div class="kdk-sec" id="kdk-un">' + [[1, "1 ünit"], [2, "2 ünit"], [3, "3 ünit"], [4, "4–5 ünit"], [6, "6+ ünit"]].map(function (x) { return '<button type="button" data-u="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>"
     + '<div class="kdk-adim">2. Hazır paketle başlayın, sonra değiştirin</div><div class="kdk-sec" id="kdk-pk"><button type="button" data-p="eko">Ekonomik</button><button type="button" data-p="pre">Premium</button><button type="button" data-p="bos">Boş liste</button></div>'
     + '<div class="kdk-adim">3. Cihazlarınızı seçin</div><div class="kdk-sl" id="kdk-sl"><p style="color:#6b6f76">Cihazlar yükleniyor…</p></div></div><aside class="kdk-oz" id="kdk-oz"></aside></div>';
