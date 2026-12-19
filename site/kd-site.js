@@ -1162,6 +1162,29 @@
 
   /* Üst menü ve mobil menüdeki "Fiyat Listemi Hazırla" bağlantıları gizlenir (20.12.2026, Serhat: hepsi anasayfada var) */
   st(".menu-items .kd-fl-ust,#kd-fl-mob{display:none!important}");
-  function basla() { [anasayfa, frezKategori, frezUrun, sepet, klinik].forEach(function (f) { try { f(); } catch (e) {} }); }
+  /* Kampanya rozetleri (4 Al 3 Öde rozetiyle aynı görünüm): vitrin kartlarında ve ürün sayfasında görselin üstünde */
+  var ROZET = { "radyofrekans-elektrocerrahi-cihazi-surtron-80-monopolar-bipolar": ["9 TAKSİT", "VADE FARKSIZ"] };
+  var RSTIL = "display:inline-block;background:linear-gradient(135deg,#1b2540,#0f1628);color:#fff;font:800 12px/1 Nunito,sans-serif;padding:7px 10px;border-radius:999px;border:2px solid #e8b04b;letter-spacing:.3px;margin-bottom:4px;white-space:nowrap;";
+  function rozetHtml(r) { return '<div class="kd-promo kd-promo-js" style="' + RSTIL + '"><b style="color:#e8b04b">' + r[0] + "</b> " + r[1] + "</div>"; }
+  function rozetler() {
+    Object.keys(ROZET).forEach(function (slug) {
+      document.querySelectorAll('a.showcase-label-container[href$="/urun/' + slug + '"]').forEach(function (a) {
+        if (a.querySelector(".kd-promo-js")) return;
+        var b = a.querySelector(".showcase-badges"); if (!b) { b = document.createElement("div"); b.className = "showcase-badges"; a.appendChild(b); }
+        b.insertAdjacentHTML("afterbegin", rozetHtml(ROZET[slug]));
+      });
+      if (Y === "/urun/" + slug && !document.getElementById("kd-promo-detay")) {
+        var g = document.querySelector(".product-images, .product-image, #product-images, .product-detail-image, .swiper-container, .product-slider");
+        var img = document.querySelector('img[src*="/myassets/products/"]');
+        var kap = g || (img && img.parentElement); if (!kap) return;
+        if (getComputedStyle(kap).position === "static") kap.style.position = "relative";
+        var d = document.createElement("div"); d.id = "kd-promo-detay"; d.style.cssText = "position:absolute;bottom:14px;left:14px;z-index:5;pointer-events:none";
+        d.innerHTML = rozetHtml(ROZET[slug]); kap.appendChild(d);
+      }
+    });
+  }
+  var rn = 0, rt = setInterval(function () { try { rozetler(); } catch (e) {} if (++rn > 20) clearInterval(rt); }, 1500);
+
+  function basla() { [anasayfa, frezKategori, frezUrun, sepet, klinik, rozetler].forEach(function (f) { try { f(); } catch (e) {} }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else basla();
 })();
