@@ -558,7 +558,7 @@
   if (!_eposta && !KAPI) fetch("/", { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (h) { var m = h.match(/window\.kdUyeEposta\s*=\s*"([^"]*)"/); if (m && m[1].indexOf("@") > 0) _eposta = m[1]; }).catch(function () {});
   function uyeEposta() { return _eposta || (typeof window.kdUyeEposta === "string" ? window.kdUyeEposta : ""); }
   var UYE_OL = "📝 Sohbetten üye ol";
-  var ONERILER = KAPI ? [UYE_OL, "Nasıl üye olurum?", "Klinikte çalışıyorum, muayenehanem yok", "Öğrenciyim, üye olabilir miyim?", "Şifremi unuttum / giriş yapamıyorum"] : ["Apex bulucu entegre endomotor önerir misin?", "Biyoseramik kanal patları arasındaki farklar neler?", "Bulk fill kompozit mi, katmanlı kompozit mi?", "Sipariş ve kargo hakkında bilgi"];
+  var ONERILER = KAPI ? [UYE_OL, "Nasıl üye olurum?", "Klinikte çalışıyorum, muayenehanem yok", "Öğrenciyim, üye olabilir miyim?", "Şifremi unuttum / giriş yapamıyorum"] : ["Listemi fiyatlandır", "Kron preparasyonu için hangi frezler?", "Bulantı refleksi olan hastaya ne kullanılır?", "Sipariş ve kargo hakkında bilgi"];
 
   var css = ".kda-in .kda-ek{background:#f1ece2;color:#8a6a22}.kda-bf{border:1px solid #e3dccf;background:#faf7f1;border-radius:12px;padding:12px;margin:8px 0;font-size:13.5px}.kda-bf label{display:block;margin:6px 0 2px;font-weight:600}.kda-bf input,.kda-bf select{width:100%;box-sizing:border-box;height:36px;border:1px solid #cfc6b6;border-radius:8px;padding:0 10px;font:inherit;background:#fff}.kda-bf .b{display:flex;gap:8px;margin-top:10px}.kda-bf .b button{flex:1;height:36px;border:0;border-radius:8px;font-weight:700;cursor:pointer}.kda-bf .b .g{background:#b8892e;color:#fff}.kda-bf .b .v{background:#e9e4da;color:#5b554c}"
     + ""
