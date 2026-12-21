@@ -1101,14 +1101,14 @@
       + "#kd-araclar-band .cc{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none}#kd-araclar-band .cc::-webkit-scrollbar{display:none}"
       + "#kd-araclar-band a{display:flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;color:#2b2724!important;background:#f7f2e7;border:1px solid #efe4cb;border-radius:999px;padding:7px 13px 7px 9px;font-size:13.5px;font-weight:700}"
       + "#kd-araclar-band a svg{flex:none;width:18px;height:18px}#kd-araclar-band a small{font-weight:500;color:#7a6f60;font-size:12.5px}"
-      + "#kd-araclar-band a.yeni{background:#2b2724;color:#fff!important;border-color:#2b2724}#kd-araclar-band a.yeni small{color:#cfc6b8}#kd-araclar-band a.yeni i{font-style:normal;background:#c9a24b;color:#2b2724;border-radius:6px;padding:1px 5px;font-size:10.5px;font-weight:800}"
-      + "@media(max-width:600px){#kd-araclar-band .bas,#kd-araclar-band a small{display:none}#kd-araclar-band .cc{gap:6px}#kd-araclar-band a{padding:7px 11px 7px 8px;font-size:13px}}");
+      + "#kd-araclar-band a.yeni{padding:6px 12px 6px 7px;background:#2b2724;color:#fff!important;border-color:#2b2724}#kd-araclar-band a.yeni small{color:#cfc6b8}#kd-araclar-band a.yeni i{font-style:normal;background:#c9a24b;color:#2b2724;border-radius:6px;padding:1px 4px;font-size:9.5px;font-weight:800}"
+      + "@media(max-width:1250px){#kd-araclar-band a small{display:none}}@media(max-width:600px){#kd-araclar-band .bas,#kd-araclar-band a small{display:none}#kd-araclar-band .cc{gap:6px}#kd-araclar-band a{padding:7px 11px 7px 8px;font-size:13px}}");
     var s = document.createElement("div"); s.className = "mb-4 mb-md-5";
     s.innerHTML = '<div id="kd-araclar-band"><span class="bas">Hekim Araçları</span><div class="cc">'
-      + '<a href="/sayfa/tekrar-siparis" class="yeni"><i>YENİ</i>' + IK.tekrar + 'Tekrar Sipariş <small>· önceki siparişleriniz tek tıkla</small></a>'
-      + '<a href="/sayfa/frez-bulucu">' + IK.frez + 'Frez Bulucu <small>· Komet kodundan Frank</small></a>'
-      + '<a href="/sayfa/fiyat-listemi-hazirla">' + IK.liste + 'Fiyat Listem <small>· listeyi tek seferde fiyatla</small></a>'
-      + '<a href="/sayfa/klinik-paketi">' + IK.klinik + 'Kliniğini Kur <small>· tek teklifle kurulum</small></a></div></div>';
+      + '<a href="/sayfa/tekrar-siparis" class="yeni"><i>YENİ</i>' + IK.tekrar + 'Tekrar Sipariş</a>'
+      + '<a href="/sayfa/frez-bulucu">' + IK.frez + 'Frez Bulucu <small>· Komet → Frank</small></a>'
+      + '<a href="/sayfa/fiyat-listemi-hazirla">' + IK.liste + 'Fiyat Listem <small>· listeyi fiyatla</small></a>'
+      + '<a href="/sayfa/klinik-paketi">' + IK.klinik + 'Kliniğini Kur <small>· tek teklif</small></a></div></div>';
     hedef.parentNode.insertBefore(s, hedef.nextSibling);
   }
 
