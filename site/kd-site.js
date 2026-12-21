@@ -1172,7 +1172,7 @@
   }
 
   /* Üst menü ve mobil menüdeki "Fiyat Listemi Hazırla" bağlantıları gizlenir (20.12.2026, Serhat: hepsi anasayfada var) */
-  st(".menu-items .kd-fl-ust,#kd-fl-mob{display:none!important}");
+  st(".menu-items .kd-fl-ust,#kd-fl-mob,#kd-fl-btn{display:none!important}");
   /* Kampanya rozetleri (4 Al 3 Öde rozetiyle aynı görünüm): vitrin kartlarında ve ürün sayfasında görselin üstünde */
   var ROZET = { "radyofrekans-elektrocerrahi-cihazi-surtron-80-monopolar-bipolar": ["9 TAKSİT", "VADE FARKSIZ"] };
   var RSTIL = "display:inline-block;background:linear-gradient(135deg,#1b2540,#0f1628);color:#fff;font:800 12px/1 Nunito,sans-serif;padding:7px 10px;border-radius:999px;border:2px solid #e8b04b;letter-spacing:.3px;margin-bottom:4px;white-space:nowrap;";
