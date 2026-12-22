@@ -43,6 +43,7 @@
     + ".kdl-tab th{background:#eef3f5;color:var(--kd);text-align:left;padding:9px 8px;font-size:13px;white-space:nowrap}"
     + ".kdl-tab td{border-top:1px solid #e8edef;padding:9px 8px;vertical-align:middle}"
     + ".kdl-tab tr.kapali td{opacity:.45}"
+    + ".kdl-aday{display:block;max-width:100%;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;margin:6px 0;padding:10px 12px;border:1px solid #c9d4d8;border-radius:8px;background:#fff;color:var(--kd);font:inherit;cursor:pointer}.kdl-aday:hover,.kdl-aday:focus-visible{border-color:var(--kd);background:#eef3f5}"
     + ".kdl-ist{color:#46565d;max-width:220px}.kdl-ur{display:flex;gap:10px;align-items:center;min-width:240px}"
     + ".kdl-ur img{width:48px;height:48px;object-fit:contain;border:1px solid #e8edef;border-radius:8px;background:#fff;flex:none}"
     + ".kdl-ur a{color:var(--kd);font-weight:600;text-decoration:none}.kdl-ur a:hover{text-decoration:underline}"
@@ -191,14 +192,22 @@
   function ciz() {
     if (!satirlar.length) { sonuc.innerHTML = ""; return; }
     var esl = satirlar.filter(function (s) { return s.urun; }).length;
+    var bekleyen = satirlar.filter(function (s) { return !s.urun && s.alt.length; }).length;
+    var eksik = satirlar.length - esl - bekleyen;
     var h = '<div class="kdl-kutu"><div class="kdl-ozet"><span><b>' + satirlar.length + "</b> kalem</span><span><b>" + esl + "</b> eşleşti</span>"
-      + (satirlar.length - esl ? "<span><b>" + (satirlar.length - esl) + "</b> sitede bulunamadı</span>" : "") + "</div>"
+      + (bekleyen ? "<span><b>" + bekleyen + "</b> seçim bekliyor</span>" : "")
+      + (eksik ? "<span><b>" + eksik + "</b> eşleşmedi</span>" : "") + "</div>"
       + '<table class="kdl-tab"><thead><tr><th></th><th>Listenizdeki</th><th>Kristal Diş Deposu\'ndaki ürün</th><th>Adet</th><th style="text-align:right">Tutar (KDV dahil)</th></tr></thead><tbody>';
     satirlar.forEach(function (s, i) {
-      h += '<tr data-i="' + i + '" class="' + (s.acik ? "" : "kapali") + '">'
+      h += '<tr data-i="' + i + '" class="' + (s.acik || !s.urun ? "" : "kapali") + '">'
         + '<td><input type="checkbox" class="kdl-cb" ' + (s.acik ? "checked" : "") + (s.urun ? "" : " disabled") + ' aria-label="Sepete eklensin"></td>'
         + '<td class="kdl-ist">' + e(s.k.istenen) + (s.k.adet ? '<div class="kdl-kucuk">' + e(s.k.adet + " " + (s.k.birim || "")) + "</div>" : "") + "</td>"
-        + "<td>" + (s.urun ? urunHtml(s.urun) + (s.secildi ? '<span class="kdl-g y">Sizin seçiminiz</span>' : guvenRozet(s.k.guven)) : '<span class="kdl-yok">Sitede bulamadık.</span> <a class="kdl-kucuk" href="' + WA + "?text=" + encodeURIComponent("Merhaba, şu ürünü temin edebilir misiniz: " + s.k.istenen) + '" target="_blank" rel="noopener">WhatsApp\'tan sorun</a>')
+        + "<td>" + (s.urun ? urunHtml(s.urun) + (s.secildi ? '<span class="kdl-g y">Sizin seçiminiz</span>' : guvenRozet(s.k.guven)) : s.alt.length
+          ? '<b>Ölçü ve ambalajı kontrol edip ürün seçin</b>'
+            + s.alt.map(function (u, j) {
+              return '<button type="button" class="kdl-aday" value="' + j + '">' + e([u.ad, u.sku, uye && u.fiyat != null ? tl(u.fiyat) : ""].filter(Boolean).join(" · ")) + '</button>';
+            }).join("")
+          : '<span class="kdl-yok">Otomatik eşleşme yok.</span> <a class="kdl-kucuk" href="' + WA + "?text=" + encodeURIComponent("Merhaba, şu ürünü temin edebilir misiniz: " + s.k.istenen) + '" target="_blank" rel="noopener">WhatsApp\'tan sorun</a>')
         + ' <div><button type="button" class="kdl-lnk kdl-degis">' + (s.urun ? "Değiştir" : "Ürün ara") + "</button></div>"
         + '<div class="kdl-sec" hidden><input type="search" placeholder="Ürün adı, marka ya da stok kodu yazın"><ul></ul></div></td>'
         + '<td><input type="number" min="1" step="1" class="kdl-adet" value="' + s.adet + '"' + (s.urun ? "" : " disabled") + "></td>"
@@ -235,6 +244,9 @@
     if (t.classList.contains("kdl-yazdir")) return window.print();
     var tr = t.closest("tr[data-i]"); if (!tr) return;
     var s = satirlar[+tr.getAttribute("data-i")];
+    if (t.classList.contains("kdl-aday") && s.alt[+t.value]) {
+      s.urun = s.alt[+t.value]; s.secildi = true; s.acik = true; ciz(); return;
+    }
     if (t.classList.contains("kdl-degis")) {
       var kutu = tr.querySelector(".kdl-sec"); kutu.hidden = !kutu.hidden;
       if (!kutu.hidden) {
@@ -302,7 +314,7 @@
     var basliklar = ["Listenizdeki", "Ürün", "Marka", "Stok kodu", "Adet"].concat(uye ? ["Birim fiyat (KDV dahil)", "Tutar (KDV dahil)"] : []).concat(["Bağlantı"]);
     var satir = satirlar.filter(function (s) { return s.acik || !s.urun; }).map(function (s) {
       var u = s.urun || {};
-      var r = [s.k.istenen, u.ad || "Sitede bulunamadı", u.marka || "", u.sku || "", s.adet];
+      var r = [s.k.istenen, u.ad || (s.alt.length ? "Seçim bekliyor" : "Otomatik eşleşme yok"), u.marka || "", u.sku || "", s.adet];
       if (uye) r.push(u.fiyat != null ? u.fiyat : "", u.fiyat != null ? +(u.fiyat * s.adet).toFixed(2) : "");
       r.push(u.url || ""); return r;
     });
