@@ -662,6 +662,7 @@
     if (bekliyor) h += '<div class="kda-m a kda-ld" aria-label="Yanıt hazırlanıyor"><i></i><i></i><i></i></div>';
     ms.innerHTML = h;
     if (window.__kdKart) window.__kdKart(ms);
+    if (!KAPI && window.kdChatCards) window.kdChatCards(ms);
     ms.scrollTop = ms.scrollHeight;
     gonder.disabled = bekliyor;
   }
@@ -689,9 +690,9 @@
         clearTimeout(bekleme);
         var cevap={role:"assistant",content:j.text,yerel:true,secim:j.state||null};
         durum.mesajlar.push(cevap);
-        if (j.card) durum.urunler[durum.mesajlar.length-1]=[j.card];
+        if (j.cards || j.card) durum.urunler[durum.mesajlar.length-1]=j.cards || [j.card];
         bekliyor=false; kaydet();
-        if (j.price) cevap.content+=" Güncel fiyat "+j.price+".";
+        if (j.price && !window.kdChatCards) cevap.content+=" Güncel fiyat "+j.price+".";
         ciz();
         cevap.content=j.text;
       });
