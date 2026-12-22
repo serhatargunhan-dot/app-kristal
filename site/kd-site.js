@@ -669,6 +669,35 @@
   function sor(metin) {
     metin = String(metin || "").trim();
     if (!metin || bekliyor) return;
+    // KD-CHAT-BRIDGE START
+    // Fiyat yalnızca bu yanıtta gösterilir. Ürün ve seçenek bilgisi sonraki soruya taşınır.
+    var onceki = durum.mesajlar[durum.mesajlar.length-1];
+    var yanit = null;
+    if (!KAPI && typeof window.kdChatMatch === "function") {
+      try { yanit = window.kdChatMatch(metin, onceki && onceki.secim); }
+      catch (err) { yanit = Promise.reject(err); }
+    }
+    if (yanit) {
+      durum.mesajlar.push({role:"user",content:metin.slice(0,1500),yerel:true});
+      bekliyor=true; kaydet(); ciz();
+      var bekleme;
+      Promise.race([yanit,new Promise(function(_,reject) {
+        bekleme=setTimeout(function(){reject(Error("timeout"));},12000);
+      })]).catch(function(){
+        return {text:"Ürün bilgisi şu anda doğrulanamadı. Lütfen biraz sonra tekrar deneyin."};
+      }).then(function(j){
+        clearTimeout(bekleme);
+        var cevap={role:"assistant",content:j.text,yerel:true,secim:j.state||null};
+        durum.mesajlar.push(cevap);
+        if (j.card) durum.urunler[durum.mesajlar.length-1]=[j.card];
+        bekliyor=false; kaydet();
+        if (j.price) cevap.content+=" Güncel fiyat "+j.price+".";
+        ciz();
+        cevap.content=j.text;
+      });
+      return;
+    }
+    // KD-CHAT-BRIDGE END
     durum.mesajlar.push({ role: "user", content: metin.slice(0, 1500) });
     bekliyor = true; kaydet(); ciz();
     var gecmis = durum.mesajlar.filter(function (m) { return !m.hata && !m.yerel; }).slice(-16).map(function (m) { return { role: m.role, content: m.content }; });
