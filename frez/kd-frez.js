@@ -3,7 +3,7 @@
    Hekim Komet / Meisinger / Frank kodu ya da ISO şekil numarası yazar; aynı şekil, çap, sap ve kuşak
    rengindeki Frank Dental frezi gösterilir. Veri: frez/veri.json (sitedeki Frank frezlerinden üretilir).
    Katalog bilgileri (sıra numaraları, özel frezler, uzman setleri): Frank Dental Frez Kataloğu 2025.
-   Fiyat gösterilmez; ürün sayfasında üye girişinden sonra görünür. */
+   Fiyat ve satış izni aynı oturumdaki IdeaSoft ürün sayfasından alınır. */
 (function () {
   var kok = document.getElementById("kd-frez-bulucu");
   if (!kok || kok.__kdf) return; kok.__kdf = 1;
@@ -201,7 +201,74 @@
   }
 
   // ---- Arama ----
+  var fiyatIstegi;
+  function frezFiyati(el, kod, uygun) {
+    var alan = el.querySelector(".kdf-fiyat");
+    var giris = [].some.call(document.querySelectorAll("a"), function (a) {
+      return /\/cikis(?:[/?#]|$)/i.test(a.getAttribute("href") || "") || /^\s*çıkış\s*$/i.test(a.textContent);
+    }) || (typeof window.kdUyeEposta === "string" && window.kdUyeEposta.indexOf("@") > 0);
+    if (!giris) {
+      alan.innerHTML = '<a href="/uye-girisi">Fiyat için üye girişi yapın</a>';
+      return;
+    }
+    var link = el.querySelector(".kdf-kart a.kdf-b");
+    var detay = "Fiyat ve seçenekler için ürüne gidin.";
+    alan.textContent = detay;
+    if (!link || link.origin !== location.origin || !link.pathname.startsWith("/urun/")) return;
+    var istek = fiyatIstegi = new AbortController();
+    var sure = setTimeout(function () { istek.abort(); }, 8000);
+    alan.textContent = "Fiyat alınıyor…";
+    fetch(link.href, { credentials: "same-origin", cache: "no-store", mode: "same-origin", signal: istek.signal })
+      .then(function (r) {
+        if (!r.ok || r.redirected) throw new Error("Ürün doğrulanamadı");
+        return r.text();
+      }).then(function (html) {
+        if (!alan.isConnected || istek !== fiyatIstegi) return;
+        var sayfa = document.createElement("template");
+        sayfa.innerHTML = html;
+        var kart = sayfa.content.querySelector("#product-detail-container .product-right");
+        var fiyat = kart && kart.querySelector(".product-price-new");
+        if (!fiyat || !fiyat.textContent.trim() || kart.querySelector(".kd-wa-price")) {
+          alan.textContent = detay;
+          return;
+        }
+        alan.textContent = fiyat.textContent.trim();
+        var ekle = kart.querySelector('.add-to-cart-button[data-selector="add-to-cart"][data-context="detail"]');
+        var id = ekle && ekle.getAttribute("data-product-id");
+        var ayniKod = [].some.call(kart.querySelectorAll(".product-list-content"), function (satir) {
+          return satir.textContent.trim().replace(/^Dm_/i, "").toUpperCase() === kod.toUpperCase();
+        });
+        if (!uygun || !ayniKod || !/^[1-9]\d*$/.test(id || "") || !window.IdeaApp ||
+            !IdeaApp.helpers || !IdeaApp.helpers.ajaxRequest || !IdeaApp.routing || !IdeaApp.routing.generate) return;
+        var buton = document.createElement("button");
+        buton.type = "button";
+        buton.className = "kdf-b";
+        buton.textContent = "Sepete ekle";
+        buton.onclick = function () {
+          if (buton.disabled) return;
+          buton.disabled = true;
+          buton.textContent = "Ekleniyor…";
+          function hata() {
+            buton.remove();
+            alan.textContent = "Sepeti kontrol edin veya ürün sayfasından devam edin.";
+          }
+          try {
+            IdeaApp.helpers.ajaxRequest({ method: "POST", url: IdeaApp.routing.generate("/cart/add_item"),
+              data: { anticsrf: window.anticsrf, productId: id, quantity: 1 },
+              success: function (r) {
+                if (!r || !r.data || !r.data.cart) return hata();
+                buton.textContent = "Sepete eklendi";
+                if (window.IdeaCart && IdeaCart.setData) IdeaCart.setData(r.data.cart);
+              }, error: hata });
+          } catch (e) { hata(); }
+        };
+        link.parentNode.insertBefore(buton, link);
+      }).catch(function () { alan.textContent = detay; })
+      .finally(function () { clearTimeout(sure); });
+  }
+
   function bul(t, yaz) {
+    if (fiyatIstegi) fiyatIstegi.abort();
     var q = typeof t === "string" ? coz(t) : t, el = bolum("kod");
     sekme("kod");
     if (!q) { el.innerHTML = '<p class="kdf-bos">Bir frez kodu yazın ya da örneklerden birini seçin.</p>'; return; }
@@ -244,13 +311,14 @@
       + (sapYok ? '<p class="kdf-bos" style="padding:0 0 10px">' + SAP[q.sap] + " sap bu şekilde sitede yok; " + SAP[sap] + " gösteriliyor.</p>" : "")
       + '<div class="kdf-ana"><div class="kdf-kart"><div class="kdf-res">' + gorsel + "</div><h3>" + esc(tam[7]) + "</h3>"
       + '<div class="kdf-kod"><span>Frank kodu:</span><code>' + esc(kod) + '</code><button type="button" data-kopya="' + esc(kod) + '">Kopyala</button></div>'
-      + '<a class="kdf-b" href="' + URUN + esc(tam[5]) + '">Ürüne git</a><a class="kdf-b ik" target="_blank" rel="noopener" href="' + waLink(smetin) + '">WhatsApp’tan sor</a><small>Fiyatı görmek için üye girişi yapın.</small></div>'
+      + '<strong class="kdf-fiyat" role="status"></strong><a class="kdf-b" href="' + URUN + esc(tam[5]) + '">Ürüne git</a><a class="kdf-b ik" target="_blank" rel="noopener" href="' + waLink(smetin) + '">WhatsApp’tan sor</a></div>'
       + '<div><div class="kdf-h2">' + (tip === "k" ? "C." : "") + esc(sekil) + " – tüm çap ve " + (tip === "k" ? "bıçak seçenekleri" : "grenler") + (roz ? '<span class="kdf-roz">' + roz[0] + "</span>" : "") + "</div>"
       + (roz || sira ? '<p class="kdf-bilgi">' + (roz ? roz[1] + ". " : "") + (sira ? "Katalog sıra no: " + sira + "." : "") + "</p>" : "")
       + (saplar.length > 1 ? '<div class="kdf-sapl">' + saplar.map(function (x) { return '<button type="button" data-sap="' + x + '" class="' + (x === sap ? "on" : "") + '">' + SAP[x] + "</button>"; }).join("") + "</div>" : "")
       + tablo
       + (ilgili.length ? '<p class="kdf-ilgili">Bu frez şu uzman setlerinde de var: ' + ilgili.map(function (st) { return '<a href="#" data-set="' + SETLER.indexOf(st) + '">' + esc(st[1]) + "</a>"; }).join(", ") + "</p>" : "")
       + "</div></div>";
+    frezFiyati(el, kod, !yakin && !sapYok && !renkYok && (!q.renk || q.renk === tam[2]) && (!q.boy || q.boy === tam[1]));
     var im = el.querySelector(".kdf-res img"); if (im) im.onerror = function () { im.parentNode.innerHTML = cizim(aile(tam), tam[2]); };
     el.querySelectorAll("[data-sap]").forEach(function (b) { b.onclick = function () { bul({ tip: tip, sekil: sekil, boy: q.boy || tam[1], renk: q.renk || tam[2], sap: b.dataset.sap, kaynak: q.kaynak }, false); }; });
   }
