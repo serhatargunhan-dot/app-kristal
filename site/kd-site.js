@@ -719,7 +719,8 @@
   }
   konumla(); window.addEventListener("resize", konumla);
   [500, 1500, 3000, 6000].forEach(function (ms) { setTimeout(konumla, ms); });
-  if (durum.acik) ac();
+  // Sohbet geçmişi korunur. Yeni sayfada odağı kullanıcıdan almayalım.
+  durum.acik = false;
   window.kdAsistanAc = ac;
 
   // Kapı modu: baştan sona üyelik sihirbazı (hekim: ÜTS ya da belge; öğrenci: belge) -> bilgiler + şifre -> üyelik açılır -> otomatik giriş.
@@ -996,16 +997,12 @@
       if (!a || pn.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault(); sihirbaziBaslat();
     }, true);
-    // İlk ziyarette kendiliğinden açıl (kapatırsa bir daha kendiliğinden açılmaz)
-    var ILK = "kd-kapi-ilk-v1";
-    try {
-      if (!localStorage.getItem(ILK) && !localStorage.getItem("kd-uye-gorundu") && !/^\/(uye-ol|uye-girisi|sifremi-unuttum)/.test(location.pathname)) { localStorage.setItem(ILK, String(Date.now())); setTimeout(sihirbaziBaslat, 1200); }
-      else if (durum.acik && !sh()) { durum.sihir = { adim: "secim" }; kaydet(); }
-    } catch (e) { }
-    if (durum.acik) ciz(); // sayfa yenilendiyse yarım kalan adımın kutusunu yeniden göster
+    // Üyelik yardımı balonuna basılınca seçenekleri veya yarım kalan adımı göster.
+    fab.removeEventListener("click", ac);
+    fab.addEventListener("click", function () { sihirbaziBaslat(); });
   })();
 
-  // Giriş yapan hekimi karşıla: oturumda bir kez, sağ altta asistan açılır (dar ekranda konuşma balonu).
+  // Karşılama metni yalnızca kullanıcı sohbeti açtığında görünür.
   // Ad, IdeaSoft takip kodundaki {email} (window.kdUyeEposta) ile site-uye-ad fonksiyonundan alınır; bulunamazsa adsız karşılar.
   (function karsila() {
     if (KAPI) return;
@@ -1017,8 +1014,7 @@
     function goster(ad) {
       durum.karsilama = "Hoş geldiniz " + (ad ? ad + " " : "") + "Hocam! Ben Kristal asistanınız. Alışverişiniz boyunca size yardımcı olmak için buradayım.";
       kaydet();
-      // Geniş ekranda asistan açılır; telefonda açılmaz, karşılama asistan açıldığında görünür
-      if (window.innerWidth >= 768) ac();
+      if (durum.acik) ciz();
     }
     var n = 0;
     (function bekle() {
