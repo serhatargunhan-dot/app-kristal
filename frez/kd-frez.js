@@ -227,7 +227,10 @@
         var sayfa = document.createElement("template");
         sayfa.innerHTML = html;
         var kart = sayfa.content.querySelector("#product-detail-container .product-right");
-        var fiyat = kart && kart.querySelector(".product-price-new");
+        // Marqett'te indirimsiz satış fiyatı yalnızca product-price-old içinde.
+        // İndirim işareti varsa eski fiyatı satış fiyatı olarak kullanma.
+        var fiyat = kart && (kart.querySelector(".product-price-new") ||
+          kart.querySelector(".product-price-container:not(.has-discount) .product-price-old"));
         if (!fiyat || !fiyat.textContent.trim() || kart.querySelector(".kd-wa-price")) {
           alan.textContent = detay;
           return;
