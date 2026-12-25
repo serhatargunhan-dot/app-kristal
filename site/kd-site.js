@@ -468,6 +468,8 @@
         istek({ islem: "uts", no: no }, b).then(function (j) {
           if (j && j.ok && j.kod) basari(j, bb); else if (j && j.firma) { ciz('<div class="m red" role="alert"><span class="ik">!</span>Bu numara ÜTS\'de bir firma / depo kaydı olarak görünüyor. Üyelik yalnızca diş hekimleri ve diş hekimliği öğrencileri içindir.</div>'); }
           else if (j && j.sonuc) { t.belge = true; ciz('<div class="m red" role="alert"><span class="ik">!</span>Kaydınız ÜTS\'de bulunamadı. Aşağıdaki yollardan biriyle devam edin.</div>'); }
+          // ÜTS'nin kendisi kapalıysa hekim numara ekranında kalmasın: belge yolu kendiliğinden açılır
+          else if (j && /^ÜTS şu an/.test(j.error || "")) { t.belge = true; ciz('<div class="m bilgi" role="alert">Sağlık Bakanlığı ÜTS sistemi şu an yanıt vermiyor. Beklemeden aşağıdan belgenizle üye olabilir ya da biraz sonra numaranızla tekrar deneyebilirsiniz.</div>'); }
           else uyar("no", x.esc((j && (j.mesaj || j.error)) || "Doğrulanamadı.") + ' <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a>');
         });
         return;
@@ -907,6 +909,10 @@
           // ÜTS'de bulunamadı / uygun değil: belge adımına geç (e-posta taşınır)
           taslak.no = "";
           yerel("assistant", "Kaydınız doğrulanamadı. Belge ile devam edelim.");
+          adim("belge", { tur: "hekim_belge" });
+        } else if (j && /^ÜTS şu an/.test(j.error || "")) {
+          taslak.no = "";
+          yerel("assistant", "Sağlık Bakanlığı ÜTS sistemi şu an yanıt vermiyor. Beklemeden belgenizle devam edelim.");
           adim("belge", { tur: "hekim_belge" });
         } else uyari(hata(j));
       }).catch(function () { kilitle(false); uyari("Bağlantı kurulamadı. Biraz sonra tekrar deneyin."); });
