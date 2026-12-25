@@ -679,28 +679,40 @@
       catch (err) { yanit = Promise.reject(err); }
     }
     if (yanit) {
-      durum.mesajlar.push({role:"user",content:metin.slice(0,1500),yerel:true});
+      var soru={role:"user",content:metin.slice(0,1500),yerel:true};
+      durum.mesajlar.push(soru);
       bekliyor=true; kaydet(); ciz();
       var bekleme;
       Promise.race([yanit,new Promise(function(_,reject) {
-        bekleme=setTimeout(function(){reject(Error("timeout"));},12000);
-      })]).catch(function(){
-        return {text:"Ürün bilgisi şu anda doğrulanamadı. Lütfen biraz sonra tekrar deneyin."};
-      }).then(function(j){
+        bekleme=setTimeout(function(){reject(Error("timeout"));},8000);
+      })]).catch(function(){ return null; }).then(function(j){
         clearTimeout(bekleme);
+        var kart=j ? (j.cards && j.cards.length ? j.cards : j.card ? [j.card] : []) : [];
+        // Ürün bulunamadıysa (kart da, açık seçenek sorusu da yok) soru yapay zekâ asistanına gider
+        if (!j || (!kart.length && !j.state)) { delete soru.yerel; sunucuyaSor(); return; }
         var cevap={role:"assistant",content:j.text,yerel:true,secim:j.state||null};
         durum.mesajlar.push(cevap);
-        if (j.cards || j.card) durum.urunler[durum.mesajlar.length-1]=j.cards || [j.card];
+        if (kart.length) durum.urunler[durum.mesajlar.length-1]=kart;
         bekliyor=false; kaydet();
         if (j.price && !window.kdChatCards) cevap.content+=" Güncel fiyat "+j.price+".";
         ciz();
         cevap.content=j.text;
+        yerelKaydet(metin, j.text+(kart.length?" ["+kart.map(function(u){return u.ad;}).join(" | ")+"]":""));
       });
       return;
     }
     // KD-CHAT-BRIDGE END
     durum.mesajlar.push({ role: "user", content: metin.slice(0, 1500) });
     bekliyor = true; kaydet(); ciz();
+    sunucuyaSor();
+  }
+
+  // Sitede cevaplanan ürün sorusu da sohbet kaydına düşsün (fiyat gönderilmez; hata sohbeti etkilemez)
+  function yerelKaydet(soru, cevap) {
+    try { fetch(FN, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify({ kayit: { soru: soru.slice(0, 500), cevap: cevap.slice(0, 800) }, sohbet: sohbetId() }) }).catch(function () { }); } catch (e) { }
+  }
+
+  function sunucuyaSor() {
     var gecmis = durum.mesajlar.filter(function (m) { return !m.hata && !m.yerel; }).slice(-16).map(function (m) { return { role: m.role, content: m.content }; });
     fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ANON }, body: JSON.stringify(KAPI ? { messages: gecmis, sohbet: sohbetId(), mod: "kapi", sayfa: location.pathname } : { messages: gecmis, sohbet: sohbetId(), email: uyeEposta() }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
